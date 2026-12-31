@@ -1,0 +1,55 @@
+{
+  "status": "NATIVE_SCHEMA_AND_EMPTY_RESTORE_VALIDATED",
+  "base": "PKO-SYNC2-Mon-hoc",
+  "base_sha256": "9522a9292025b7d321e26ac09b434bd7ef71351c5b43e36b9adec88cff56d48d",
+  "content_id": "exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3",
+  "revision": "7459230cc1f9f35efe415815555050f752d6a00c44b32e84ffce01d7220acb35",
+  "native_check": {
+    "format": "PKO-COURSES",
+    "version": 1,
+    "courses": 1,
+    "exercises": 5,
+    "stats": [
+      {
+        "total": 5,
+        "attempted": 0,
+        "correct": 0,
+        "errors": 0,
+        "confidence": 0
+      }
+    ]
+  },
+  "mapping": [
+    {
+      "original_question_id": "ce429d2eb0e81f433c069064",
+      "number": 1,
+      "pko_exercise_id": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3:ce429d2eb0e81f433c069064",
+      "kind": "TRUE_FALSE"
+    },
+    {
+      "original_question_id": "40002828be3b3d94e75bf140",
+      "number": 2,
+      "pko_exercise_id": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3:40002828be3b3d94e75bf140",
+      "kind": "TRUE_FALSE"
+    },
+    {
+      "original_question_id": "bb7115089a837ac9b6f85789",
+      "number": 3,
+      "pko_exercise_id": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3:bb7115089a837ac9b6f85789",
+      "kind": "FILL_BLANK"
+    },
+    {
+      "original_question_id": "db3c9df3320ca6fc51af7e12",
+      "number": 4,
+      "pko_exercise_id": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3:db3c9df3320ca6fc51af7e12",
+      "kind": "ORDERING"
+    },
+    {
+      "original_question_id": "c642acae92d60dea042d1b6a",
+      "number": 5,
+      "pko_exercise_id": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3:c642acae92d60dea042d1b6a",
+      "kind": "MATCHING"
+    }
+  ],
+  "notice": "Chỉ phục hồi kho thử trống chưa ghép máy. Tự đánh giá, không tự chấm; không nhập/ghi kho thật."
+}

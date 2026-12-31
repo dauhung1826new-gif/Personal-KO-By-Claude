@@ -1,0 +1,6 @@
+{
+  "name": "Personal Knowledge OS",
+  "description": "Hệ thống quản lý tri thức cá nhân: Đọc nhanh, hiểu sâu, liên kết tri thức, ghi nhớ chủ động và chuyển hoá thành hành động thực tế.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

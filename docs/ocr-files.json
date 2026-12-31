@@ -1,0 +1,1 @@
+["engines/manifest.json","engines/tesseract/tesseract.min.js","engines/tesseract/worker.min.js","engines/core/tesseract-core-simd-lstm.wasm.js","engines/pdf/pdf.mjs","engines/pdf/pdf.worker.mjs","ocr-models/eng.traineddata","ocr-models/kor.traineddata","ocr-models/vie.traineddata"]

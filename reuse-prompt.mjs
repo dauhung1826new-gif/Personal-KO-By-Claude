@@ -1,0 +1,2 @@
+import readline from 'node:readline/promises';import {spawnSync} from 'node:child_process';
+const rl=readline.createInterface({input:process.stdin,output:process.stdout});try{const source=(await rl.question('Paste path to SC.3 or its preview/engines folder: ')).trim().replace(/^"|"$/g,'');if(!source)throw Error('Cancelled.');const r=spawnSync(process.execPath,['reuse-engines.mjs',source],{stdio:'inherit'});process.exitCode=r.status??1;}catch(e){console.error(e.message);process.exitCode=1;}finally{rl.close();}

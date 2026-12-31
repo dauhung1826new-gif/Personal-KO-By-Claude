@@ -1,0 +1,27 @@
+import {sameRef,fold} from './workspace.js';
+export const STUDY_KEY='pkos_study_workspace_v1';
+export const DAY=86400000;
+export const emptyStudy=()=>({format:'PKO-STUDY',version:1,tasks:[],notes:[],cards:[],sessions:[],active:null});
+const str=(s,n)=>typeof s==='string'&&s.trim().length>0&&s.length<=n;
+const time=t=>Number.isSafeInteger(t)&&t>=0&&t<=8640000000000000;
+const day=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d);
+const reference=r=>r&&str(r.id,240)&&str(r.dateAdded,80);
+const ref=i=>({id:i.id,dateAdded:i.dateAdded});
+const mins=m=>Number.isInteger(m)&&m>=5&&m<=120;
+const unique=(a,k)=>new Set(a.map(k)).size===a.length;
+export function localDay(t=Date.now()){const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+export function validateStudy(s){if(!s||s.format!=='PKO-STUDY'||s.version!==1)throw Error('Backup học tập không hợp lệ.');for(const [k,max] of Object.entries({tasks:2000,notes:1000,cards:2000,sessions:3000}))if(!Array.isArray(s[k])||s[k].length>max)throw Error('Dữ liệu học vượt giới hạn hoặc không hợp lệ.');const session=x=>x&&str(x.id,240)&&str(x.topic,200)&&mins(x.minutes)&&time(x.start);if(!s.tasks.every(x=>x&&str(x.id,240)&&str(x.text,500)&&day(x.day)&&typeof x.done==='boolean')||!unique(s.tasks,x=>x.id)||!s.notes.every(x=>reference(x)&&str(x.text,20000)&&time(x.updated))||!unique(s.notes,x=>x.id)||!s.cards.every(x=>x&&str(x.id,240)&&reference(x.source)&&str(x.question,2000)&&str(x.answer,10000)&&time(x.due)&&Number.isInteger(x.level)&&x.level>=0&&x.level<=5)||!unique(s.cards,x=>x.id)||!s.sessions.every(x=>session(x)&&time(x.end)&&x.end>=x.start&&Number.isInteger(x.elapsed)&&x.elapsed>=0&&x.elapsed<=x.minutes*60&&x.elapsed===Math.min(x.minutes*60,Math.floor((x.end-x.start)/1000)))||!unique(s.sessions,x=>x.id)||!(s.active===null||session(s.active))||(s.active&&s.sessions.some(x=>x.id===s.active.id)))throw Error('Dữ liệu học tập không hợp lệ; không tự reset.');return s;}
+export function readStudy(storage){const raw=storage.getItem(STUDY_KEY);return raw===null?emptyStudy():validateStudy(JSON.parse(raw));}
+export function addTask(s,id,text,d){return validateStudy({...s,tasks:[...s.tasks,{id,text:text.trim(),day:d,done:false}]});}
+export function toggleTask(s,id){if(!s.tasks.some(x=>x.id===id))throw Error('Việc không tồn tại.');return validateStudy({...s,tasks:s.tasks.map(x=>x.id===id?{...x,done:!x.done}:x)});}
+export function saveNote(s,item,text,now){text=text.trim();const old=s.notes.find(x=>x.id===item.id);if(old&&!sameRef(old,item))throw Error('ID ghi chú xung đột; không ghi đè.');if(!text)throw Error('Nhập ghi chú trước khi lưu.');return validateStudy({...s,notes:[...s.notes.filter(x=>x.id!==item.id),{...ref(item),text,updated:now}]});}
+export function addCard(s,id,item,question,answer,now){return validateStudy({...s,cards:[...s.cards,{id,source:ref(item),question:question.trim(),answer:answer.trim(),due:now,level:0}]});}
+export function dueCards(s,items,now){return s.cards.filter(c=>c.due<=now&&items.some(i=>sameRef(c.source,i))).sort((a,b)=>a.due-b.due||a.id.localeCompare(b.id));}
+export function rateCard(s,id,rating,now,expectedDue,expectedLevel){const c=s.cards.find(x=>x.id===id);if(!c||c.due>now||c.due!==expectedDue||c.level!==expectedLevel||!['again','hard','good'].includes(rating))throw Error('Thẻ đã thay đổi hoặc chưa đến hạn.');const level=rating==='again'?0:rating==='hard'?c.level:Math.min(5,c.level+1);const delay=rating==='again'?10*60000:rating==='hard'?DAY:[0,DAY,3*DAY,7*DAY,14*DAY,30*DAY][level];return validateStudy({...s,cards:s.cards.map(x=>x.id===id?{...x,level,due:now+delay}:x)});}
+export function startSession(s,id,topic,minutes,now){if(s.active)throw Error('Đã có phiên học đang chạy.');return validateStudy({...s,active:{id,topic:topic.trim(),minutes,start:now}});}
+export function elapsed(active,now){return active?Math.min(active.minutes*60,Math.max(0,Math.floor((now-active.start)/1000))):0;}
+export function finishSession(s,id,now){if(!s.active||s.active.id!==id||now<s.active.start)throw Error('Phiên học đã thay đổi hoặc đồng hồ bị lùi.');return validateStudy({...s,active:null,sessions:[...s.sessions,{...s.active,end:now,elapsed:elapsed(s.active,now)}]});}
+export function cancelSession(s,id){if(!s.active||s.active.id!==id)throw Error('Phiên học đã thay đổi.');return validateStudy({...s,active:null});}
+export function studyStats(s,items,now){const d=localDay(now),tasks=s.tasks.filter(x=>x.day===d);return {tasks:tasks.length,done:tasks.filter(x=>x.done).length,due:dueCards(s,items,now).length,seconds:s.sessions.filter(x=>localDay(x.end)===d).reduce((n,x)=>n+x.elapsed,0)};}
+export function findNotes(s,items,q){const tokens=fold(q).trim().split(/\s+/).filter(Boolean);return s.notes.filter(n=>items.some(i=>sameRef(n,i))&&tokens.every(t=>fold(n.text).includes(t)));}
+export function restoreStudyEmpty(current,raw,items){if(current.active||['tasks','notes','cards','sessions'].some(k=>current[k].length))throw Error('Chỉ nhập dữ liệu học vào kho học tập trống.');if(raw.length>32*1024*1024)throw Error('Backup học quá lớn.');const next=validateStudy(JSON.parse(raw));if(next.active)throw Error('Backup có phiên đang chạy; kết thúc phiên trước khi xuất.');if([...next.notes,...next.cards.map(c=>c.source)].some(r=>!items.some(i=>sameRef(r,i))))throw Error('Thiếu mục tri thức tương ứng; phục hồi JSON v1.0 trước.');return next;}

@@ -1,0 +1,5 @@
+// Optional developer-only reproducibility helper. Requires pre-existing TypeScript; do not install for this prototype.
+const fs=require('node:fs'), path=require('node:path'), ts=require(process.env.PKO_EXISTING_TYPESCRIPT_PATH || 'typescript');
+const root=path.resolve(__dirname,'..'), src=path.join(root,'baseline/src'), out=path.join(root,'preview/vendor');
+function go(dir){for(const n of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,n.name); if(n.isDirectory())go(p); else if(p.endsWith('.ts')){const rel=path.relative(src,p).replace(/\.ts$/,'.js'); const dst=path.join(out,rel); const r=ts.transpileModule(fs.readFileSync(p,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext},reportDiagnostics:true,fileName:p}); if(r.diagnostics?.some(d=>d.category===ts.DiagnosticCategory.Error))throw Error('transpile '+p); fs.mkdirSync(path.dirname(dst),{recursive:true}); fs.writeFileSync(dst,r.outputText.replace(/(from\s+['"]|import\s*\(['"])([^'"\n]+)\.ts(['"])/g,'$1$2.js$3'));}}}
+for(const d of ['storage','data','types'])go(path.join(src,d)); console.log('TS',ts.version);

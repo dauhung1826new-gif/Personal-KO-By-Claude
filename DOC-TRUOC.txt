@@ -1,0 +1,8 @@
+PKO SYNC.2 RC5 — Gắn tài liệu kho ngoài vào ghi chú
+1. Giữ ZIP RC4 để quay lại. Dừng server cũ. Giải nén RC5 vào thư mục riêng.
+2. Chạy START-PKO-RC5.cmd bằng Node.js 22+. Dùng profile trình duyệt thử mới và mở http://127.0.0.1:18821/. Hai bản dùng cùng cổng, vì vậy cần tách profile để tách dữ liệu.
+3. Mở một tài liệu mẫu trong PKO. Nếu kho thử trống, vào Dữ liệu & sao lưu và phục hồi gói mẫu samples-ocr-2.1/PKO-FULL-BACKUP-MAU-RC1.json vào kho thử trống, rồi mở tài liệu trong Thư viện hoặc Tất cả.
+4. Dưới ô ghi chú chọn Gắn tài liệu từ kho ngoài. Chọn samples-rc5/danh-muc-mau.json, tìm Dong-hoc, bấm Gắn rồi Lưu ghi chú. Mở lại tài liệu sau khi tải lại trang để xem ghi chú.
+5. Chọn lại JSON rồi bấm Đối chiếu tham chiếu trong ghi chú. Với một tham chiếu mẫu, kết quả mong đợi 1/1. Nút này kiểm tra sự có mặt của mã trong danh mục. Để kiểm tra nội dung tệp trên ổ, dùng mục 2 của KHO-TAI-LIEU.cmd.
+6. Với kho ngoài thử của riêng bạn, dùng mục 3 của công cụ kho để xuất danh mục JSON mới. Danh mục nằm trong bộ nhớ tab. Ghi chú đã lưu chỉ chứa tên và SHA-256, dùng được trong backup ghi chú hiện có. Sao lưu riêng thư mục kho ngoài để giữ nội dung tài liệu.
+Quay lại: dừng RC5, mở START-PKO-RC4.cmd trong thư mục RC4 ban đầu với profile thử RC4. RC5 dùng cùng cổng, chỉ chạy một server mỗi lần. Giữ lại profile RC5 nếu muốn giữ ghi chú vừa thử.

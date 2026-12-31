@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "collections": [
+    {
+      "id": "demo-collection",
+      "name": "Tài liệu mẫu",
+      "members": [
+        {
+          "id": "sc-d033a18c-c43f-45ef-b715-aefb5fa53fc6",
+          "dateAdded": "2026-12-16"
+        },
+        {
+          "id": "sc-2f4b6ac3-c15c-4158-bdab-f2235cc469fd",
+          "dateAdded": "2026-12-16"
+        }
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "id": "sc-2f4b6ac3-c15c-4158-bdab-f2235cc469fd",
+      "dateAdded": "2026-12-16",
+      "at": 1797411147520
+    }
+  ]
+}

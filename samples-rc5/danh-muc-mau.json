@@ -1,0 +1,14 @@
+{
+  "format": "PKO-EXTERNAL-CATALOG",
+  "version": 1,
+  "entries": [
+    {
+      "id": "aa6ca099c1e59817702dd9da03e59308878afab4f26271a0c5e21449b7c39447",
+      "version": 1,
+      "hash": "00c2a605d548ebf8da8dd39c44115a1508903dd45c40ef44f711ebe23c38ea07",
+      "size": 32,
+      "name": "Dong-hoc.txt"
+    }
+  ],
+  "issues": []
+}

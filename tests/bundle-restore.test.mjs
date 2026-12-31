@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {CaptureRepository} from '../preview/repository.js';
+import {createConfiguredStorageRepository,IndexedDbClient} from '../preview/vendor/storage/index.js';
+import {MockIndexedDbFactory,MockLocalStorage} from '../preview/vendor/storage/__tests__/mockIndexedDb.js';
+import {RESTORE_KEY,assertNoPendingRestore,prepareBundleRestore,restoreBundle,pendingRestore} from '../preview/bundle-restore.js';
+import {buildBundle} from '../preview/backup-bundle.js';
+import {exportAttachments,planMerge} from '../preview/attachments.js';
+import {emptyStudy,addTask,toggleTask,saveNote,addCard,readStudy,STUDY_KEY,startSession} from '../preview/study.js';
+import {emptyCourses,createCourse,createChapter,addExercise,recordAttempt,readCourses,COURSE_KEY} from '../preview/courses.js';
+import {readWorkspace,emptyWorkspace} from '../preview/workspace.js';
+import {readResearch,emptyResearch} from '../preview/research.js';
+const load=p=>JSON.parse(fs.readFileSync(new URL('../fixtures/'+p,import.meta.url)));
+const knowledge=load('workspace-demo/01-knowledge.json'), item=knowledge.items[0];
+let study=toggleTask(addTask(emptyStudy(),'task-1','Ôn mẫu','2026-12-31'),'task-1');
+study=addCard(saveNote(study,item,'Ghi chú mẫu',100),'card-1',item,'Hỏi','Đáp',100);
+let courses=createChapter(createCourse(emptyCourses(),'course-1','Môn mẫu'),'chapter-1','course-1','Chương mẫu');
+courses=addExercise(courses,'exercise-1','chapter-1','Câu hỏi','Đáp án',item);
+courses=recordAttempt(courses,'attempt-1','exercise-1','A','wrong','Sửa',100);
+courses=recordAttempt(courses,'attempt-2','exercise-1','B','correct','',200);
+const parts={knowledge,attachments:load('workspace-demo/02-attachments.json'),workspace:load('workspace-demo/03-workspace.json'),study,courses,research:load('research-demo/PKO-RESEARCH-DEMO.json')};
+const raw=await buildBundle(parts,10);
+const expectedDigest=(await prepareBundleRestore(raw)).digest;
+async function harness(storage=new MockLocalStorage(),factory=new MockIndexedDbFactory(),existing={blobs:[],links:[]}){
+ let queue=Promise.resolve();const lock=fn=>{const p=queue.then(fn);queue=p.catch(()=>{});return p;};
+ const repo=new CaptureRepository(createConfiguredStorageRepository({client:new IndexedDbClient({idbFactory:factory,blockedTimeoutMs:50}),localStorageRef:storage,initialItems:[],initialLinks:[]}),lock,()=>assertNoPendingRestore(storage));
+ await repo.initialize();
+ const attachments={snapshot:async()=>existing,merge:async incoming=>{const p=planMerge(existing,incoming);existing={blobs:[...existing.blobs,...p.blobs],links:[...existing.links,...p.links]}}};
+ return {repo,attachments,storage,factory,raw,expectedDigest};
+}
+test('RC01 all six groups restore exactly, including original bytes, references and ordered attempts',async()=>{
+ const h=await harness(), result=await restoreBundle(h);assert.equal(result.groups,6);assert.equal(pendingRestore(h.storage),null);
+ const saved=await h.repo.backup();
+ for(const key of ['items','links'])assert.deepEqual(saved[key].sort((a,b)=>a.id.localeCompare(b.id)),parts.knowledge[key].slice().sort((a,b)=>a.id.localeCompare(b.id)));
+ assert.deepEqual(await exportAttachments(await h.attachments.snapshot()),parts.attachments);
+ assert.deepEqual(readWorkspace(h.storage),parts.workspace);assert.deepEqual(readStudy(h.storage),parts.study);assert.deepEqual(readCourses(h.storage),parts.courses);assert.deepEqual(readResearch(h.storage),parts.research);
+ await assert.rejects(restoreBundle(h),/kho trống/);
+});
+test('RC02 reject corrupted bundle before any writes',async()=>{const h=await harness();const b=JSON.parse(raw);b.entries[0].sha256='0'.repeat(64);await assert.rejects(restoreBundle({...h,raw:JSON.stringify(b)}),/checksum/);assert.equal(pendingRestore(h.storage),null);assert.equal((await h.repo.snapshot()).items.length,0)});
+test('RC03 unmatched source rejected before writes',async()=>{const h=await harness();const bad=structuredClone(parts);bad.study.notes[0].id='missing';await assert.rejects(restoreBundle({...h,raw:await buildBundle(bad)}),/tham chiếu/);assert.equal(pendingRestore(h.storage),null)});
+test('RC04 active session rejected before writes',async()=>{const h=await harness();await assert.rejects(restoreBundle({...h,raw:await buildBundle({...parts,study:startSession(study,'s','Mẫu',5,100)})}),/phiên học/);assert.equal((await h.repo.snapshot()).items.length,0)});
+test('RC05 destination nonempty in any one group rejects without touching other groups',async()=>{const h=await harness();h.storage.setItem(COURSE_KEY,JSON.stringify(courses));await assert.rejects(restoreBundle(h),/kho trống/);assert.equal(pendingRestore(h.storage),null);assert.equal((await h.repo.snapshot()).items.length,0);assert.deepEqual(readCourses(h.storage),courses)});
+test('RC06 interruption after write before journal, restart resumes same bundle, regular writes blocked',async()=>{
+ const h=await harness(),set=h.storage.setItem.bind(h.storage);
+ h.storage.setItem=(k,v)=>{if(k===RESTORE_KEY&&JSON.parse(v).completed.length===4)throw Error('simulated interrupted journal');set(k,v)};
+ await assert.rejects(restoreBundle(h),/interrupted/);assert.equal(pendingRestore(h.storage).completed.length,3);assert.deepEqual(readStudy(h.storage),study);
+ await assert.rejects(h.repo.exclusive(()=>{throw Error('must not reach')}),/chưa xong/);
+ h.storage.setItem=set;
+ const existing=await h.attachments.snapshot();h.repo.repo.close();
+ const h2=await harness(h.storage,h.factory,existing);
+ const second=await buildBundle(parts,11);await assert.rejects(restoreBundle({...h2,raw:second,expectedDigest:(await prepareBundleRestore(second)).digest}),/tệp khác/);
+ assert.equal((await restoreBundle(h2)).groups,6);assert.deepEqual(readCourses(h.storage),courses);assert.equal((await h2.repo.snapshot()).items.length,knowledge.items.length);assert.equal(pendingRestore(h.storage),null);
+});
+test('RC07 journal storage failure prevents all data writes',async()=>{const h=await harness(),set=h.storage.setItem.bind(h.storage);h.storage.setItem=(k,v)=>{if(k===RESTORE_KEY)throw Error('quota');set(k,v)};await assert.rejects(restoreBundle(h),/quota/);assert.equal((await h.repo.snapshot()).items.length,0)});
+test('RC08 linked device and wrong preview digest rejected',async()=>{const h=await harness();await assert.rejects(restoreBundle({...h,linked:()=>true}),/ghép/);await assert.rejects(restoreBundle({...h,expectedDigest:'wrong'}),/khớp/);assert.equal(pendingRestore(h.storage),null)});
+test('RC09 parallel requests serialize and only one succeeds',async()=>{const h=await harness(),r=await Promise.allSettled([restoreBundle(h),restoreBundle(h)]);assert.equal(r.filter(x=>x.status==='fulfilled').length,1);assert.deepEqual(readStudy(h.storage),study);assert.equal(pendingRestore(h.storage),null)});
+test('RC10 tampered completed state and malformed marker refuse any further writes',async()=>{
+ const h=await harness();await assert.rejects(restoreBundle({...h,onProgress:n=>{if(n===4)throw Error('interrupt')}}),/interrupt/);
+ h.storage.setItem(STUDY_KEY,JSON.stringify(emptyStudy()));await assert.rejects(restoreBundle(h),/không còn khớp/);assert.deepEqual(readCourses(h.storage),emptyCourses());
+ h.storage.setItem(RESTORE_KEY,'broken');await assert.rejects(restoreBundle(h),/không hợp lệ/);await assert.rejects(h.repo.exclusive(()=>{}),/chưa xong/);
+});
+test('RC11 empty six groups restore without producing rows',async()=>{const h=await harness(),b=await buildBundle({knowledge:{...knowledge,items:[],links:[],itemCount:0,linkCount:0},attachments:{...parts.attachments,blobs:[],links:[]},workspace:emptyWorkspace(),study:emptyStudy(),courses:emptyCourses(),research:emptyResearch()});await restoreBundle({...h,raw:b,expectedDigest:(await prepareBundleRestore(b)).digest});assert.equal((await h.repo.snapshot()).items.length,0);assert.equal(pendingRestore(h.storage),null)});
+if(process.env.PKO_WRITE_SAMPLE==='1')fs.writeFileSync(new URL('../samples-ocr-2.1/PKO-FULL-BACKUP-MAU-RC1.json',import.meta.url),raw);

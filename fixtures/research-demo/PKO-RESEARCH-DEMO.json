@@ -1,0 +1,53 @@
+{
+  "format": "PKO-RESEARCH",
+  "version": 1,
+  "projects": [
+    {
+      "id": "demo-project",
+      "name": "DEMO GIẢ LẬP — tổng hợp số liệu",
+      "goal": "Thử luồng nhập, đối chiếu, xuất bảng. Không dùng số liệu này để viết báo."
+    }
+  ],
+  "papers": [
+    {
+      "id": "demo-paper",
+      "projectId": "demo-project",
+      "title": "DEMO GIẢ LẬP — bài báo A (không có thật)",
+      "authors": "",
+      "year": "",
+      "doi": "",
+      "citation": "",
+      "notes": "Chỉ dùng thử phần mềm. Không phải nguồn khoa học.",
+      "status": "reading",
+      "source": null
+    }
+  ],
+  "evidence": [
+    {
+      "id": "demo-row",
+      "paperId": "demo-paper",
+      "projectId": "demo-project",
+      "topic": "Chỉ tiêu giả lập",
+      "value": "<0.1",
+      "unit": "µg/L",
+      "context": "Mẫu nước giả lập",
+      "method": "Phương pháp giả lập",
+      "locator": "Trang 1, bảng giả lập",
+      "limitations": "Không có bằng chứng thực tế",
+      "status": "unverified",
+      "supersedes": null
+    }
+  ],
+  "journal": [
+    {
+      "id": "demo-log",
+      "projectId": "demo-project",
+      "paperId": "demo-paper",
+      "kind": "question",
+      "title": "Câu hỏi thử nghiệm",
+      "body": "Đơn vị có thể so sánh không?",
+      "at": 1797379200000,
+      "status": "open"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "pko-knowledge-workspace-isolated",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/core.test.mjs tests/storage.test.mjs tests/server.test.mjs tests/document.test.mjs tests/attachments.test.mjs tests/workspace.test.mjs tests/study.test.mjs tests/courses.test.mjs tests/course-import.test.mjs tests/course-import-ui.test.mjs tests/research.test.mjs tests/daily.test.mjs tests/pwa.test.mjs tests/private-sync.test.mjs tests/sync-revisions.test.mjs tests/study-link.test.mjs tests/course-link.test.mjs tests/course-client.test.mjs tests/bundle-restore.test.mjs tests/knowledge-search.test.mjs tests/knowledge-search-ui.test.mjs tests/inventory.test.mjs tests/archive.test.mjs tests/note-archive.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

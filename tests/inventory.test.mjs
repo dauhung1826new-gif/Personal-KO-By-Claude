@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {inventoryAttachments,ownerKey} from '../preview/attachments.js';
+const item={id:'a',title:'A',dateAdded:'2026-12-31',rawContent:'x'};
+const key=await ownerKey(item);const link={ownerId:'a',ownerKey:key,hash:'h',name:'a.pdf'};
+const blob={hash:'h',size:10};
+test('empty inventory',async()=>{const r=await inventoryAttachments({blobs:[],links:[]},[]);assert.equal(r.bytes,0);assert.equal(r.issues.length,0)});
+test('shared bytes and base64 exact lower bound',async()=>{const r=await inventoryAttachments({blobs:[blob],links:[link,{...link,name:'b.pdf'}]},[item]);assert.equal(r.bytes,10);assert.equal(r.savedBytes,10);assert.equal(r.base64Bytes,16);assert.equal(r.validLinks,2)});
+test('unbound and missing are separate',async()=>{const r=await inventoryAttachments({blobs:[blob],links:[{...link,hash:'absent',ownerKey:'bad'}]},[item]);assert.equal(r.missing,1);assert.equal(r.unbound,1);assert.equal(r.orphanBlobs.length,1);assert.equal(r.validLinks,0)});
+test('manual audit continues after corruption',async()=>{const r=await inventoryAttachments({blobs:[blob,{hash:'i',size:20}],links:[link]},[item],{verify:true,check:async b=>{if(b.hash==='h')throw Error('bad')}});assert.equal(r.checked,2);assert.equal(r.corrupt,1)});
+test('default inventory never reads bytes or mutates',async()=>{const state={blobs:[blob],links:[link]};const before=JSON.stringify(state);const r=await inventoryAttachments(state,[item],{check:()=>assert.fail()});assert.equal(r.checked,0);assert.equal(JSON.stringify(state),before)});
+test('large synthetic inventory 500 links and 2000 sources',async()=>{const items=Array.from({length:2000},(_,i)=>({...item,id:String(i),rawContent:'x'.repeat(1000)}));const links=await Promise.all(items.slice(0,500).map(async i=>({...link,ownerId:i.id,ownerKey:await ownerKey(i)})));const r=await inventoryAttachments({blobs:[blob],links},items);assert.equal(r.validLinks,500);assert.equal(r.savedBytes,4990)});

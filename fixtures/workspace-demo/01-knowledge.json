@@ -1,0 +1,215 @@
+{
+  "app": "Personal Knowledge OS",
+  "exportedAt": "2026-12-16T08:52:27.521Z",
+  "version": "1.0",
+  "itemCount": 3,
+  "linkCount": 2,
+  "items": [
+    {
+      "id": "sc-d033a18c-c43f-45ef-b715-aefb5fa53fc6",
+      "title": "Học tập và trí nhớ",
+      "author": "Chưa xác định",
+      "sourceType": "note",
+      "dateAdded": "2026-12-16",
+      "domain": "Tâm lý & Hành vi",
+      "purpose": "Tham khảo nhanh",
+      "complexity": "Cơ bản",
+      "estimatedReadingTimeMinutes": 1,
+      "rawContent": "English: Learning and memory. [Văn bản mẫu OCR]",
+      "provenanceQuotes": [],
+      "level1": {
+        "mainThesis": "",
+        "whyItMatters": "",
+        "shouldReadDeepOrSkip": "Chỉ đọc khi cần áp dụng",
+        "recommendationReason": "",
+        "singleTakeaway": ""
+      },
+      "level2": {
+        "coreSummary": "",
+        "keyPoints": [],
+        "conceptsAndPrinciples": [],
+        "boundaryConditions": [],
+        "commonMisconceptions": [],
+        "whatCanBeSkipped": []
+      },
+      "level3": {
+        "argumentAnalysis": "",
+        "simpleExplanations": [],
+        "epistemicDistinctions": {
+          "facts": [],
+          "opinions": [],
+          "hypotheses": [],
+          "inferences": []
+        },
+        "noveltyVsPriorKnowledge": "",
+        "verificationQuestions": []
+      },
+      "actionPlan": {
+        "corePerspective": "",
+        "practicalSignificance": "",
+        "triggerSituation": "",
+        "concreteAction": "",
+        "microVersion": "",
+        "verificationSign": "",
+        "practiceStatus": "Chưa thử",
+        "practiceLogs": [],
+        "reflectionPrompt": ""
+      },
+      "recallCards": [],
+      "understandingStatus": "Chưa xem",
+      "tags": [
+        "__pko_sc_inbox",
+        "học tập",
+        "trí nhớ"
+      ]
+    },
+    {
+      "id": "sc-2f4b6ac3-c15c-4158-bdab-f2235cc469fd",
+      "title": "Học tập và trí nhớ",
+      "author": "Chưa xác định",
+      "sourceType": "note",
+      "dateAdded": "2026-12-16",
+      "domain": "Tâm lý & Hành vi",
+      "purpose": "Tham khảo nhanh",
+      "complexity": "Cơ bản",
+      "estimatedReadingTimeMinutes": 1,
+      "rawContent": "Ghi chú mẫu: tự kiểm tra sau khi học.",
+      "provenanceQuotes": [],
+      "level1": {
+        "mainThesis": "",
+        "whyItMatters": "",
+        "shouldReadDeepOrSkip": "Chỉ đọc khi cần áp dụng",
+        "recommendationReason": "",
+        "singleTakeaway": ""
+      },
+      "level2": {
+        "coreSummary": "",
+        "keyPoints": [],
+        "conceptsAndPrinciples": [],
+        "boundaryConditions": [],
+        "commonMisconceptions": [],
+        "whatCanBeSkipped": []
+      },
+      "level3": {
+        "argumentAnalysis": "",
+        "simpleExplanations": [],
+        "epistemicDistinctions": {
+          "facts": [],
+          "opinions": [],
+          "hypotheses": [],
+          "inferences": []
+        },
+        "noveltyVsPriorKnowledge": "",
+        "verificationQuestions": []
+      },
+      "actionPlan": {
+        "corePerspective": "",
+        "practicalSignificance": "",
+        "triggerSituation": "",
+        "concreteAction": "",
+        "microVersion": "",
+        "verificationSign": "",
+        "practiceStatus": "Chưa thử",
+        "practiceLogs": [],
+        "reflectionPrompt": ""
+      },
+      "recallCards": [],
+      "understandingStatus": "Chưa xem",
+      "tags": [
+        "__pko_sc_inbox",
+        "học tập",
+        "trí nhớ"
+      ]
+    },
+    {
+      "id": "sc-cc602527-aed3-4ef3-945e-385c954fa76c",
+      "title": "Nhắc lại kiến thức",
+      "author": "Chưa xác định",
+      "sourceType": "note",
+      "dateAdded": "2026-12-16",
+      "domain": "Tâm lý & Hành vi",
+      "purpose": "Tham khảo nhanh",
+      "complexity": "Cơ bản",
+      "estimatedReadingTimeMinutes": 1,
+      "rawContent": "Ví dụ: đọc lại một mục đã lưu, ghi câu hỏi cần kiểm chứng.",
+      "provenanceQuotes": [],
+      "level1": {
+        "mainThesis": "",
+        "whyItMatters": "",
+        "shouldReadDeepOrSkip": "Chỉ đọc khi cần áp dụng",
+        "recommendationReason": "",
+        "singleTakeaway": ""
+      },
+      "level2": {
+        "coreSummary": "",
+        "keyPoints": [],
+        "conceptsAndPrinciples": [],
+        "boundaryConditions": [],
+        "commonMisconceptions": [],
+        "whatCanBeSkipped": []
+      },
+      "level3": {
+        "argumentAnalysis": "",
+        "simpleExplanations": [],
+        "epistemicDistinctions": {
+          "facts": [],
+          "opinions": [],
+          "hypotheses": [],
+          "inferences": []
+        },
+        "noveltyVsPriorKnowledge": "",
+        "verificationQuestions": []
+      },
+      "actionPlan": {
+        "corePerspective": "",
+        "practicalSignificance": "",
+        "triggerSituation": "",
+        "concreteAction": "",
+        "microVersion": "",
+        "verificationSign": "",
+        "practiceStatus": "Chưa thử",
+        "practiceLogs": [],
+        "reflectionPrompt": ""
+      },
+      "recallCards": [],
+      "understandingStatus": "Chưa xem",
+      "tags": [
+        "__pko_sc_inbox",
+        "học tập",
+        "trí nhớ"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "sc-link-7d7eef47-c99b-456a-bc2b-fd2e57e5eb07",
+      "sourceId": "sc-d033a18c-c43f-45ef-b715-aefb5fa53fc6",
+      "targetId": "sc-2f4b6ac3-c15c-4158-bdab-f2235cc469fd",
+      "sourceTitle": "Học tập và trí nhớ",
+      "targetTitle": "Học tập và trí nhớ",
+      "relationshipType": "Bổ sung",
+      "conceptA": "",
+      "conceptB": "",
+      "commonality": "Liên kết minh họa, không phải kết luận khoa học.",
+      "whyUseful": "",
+      "limitation": "",
+      "newInsightOrQuestion": "",
+      "isHypothesis": true
+    },
+    {
+      "id": "sc-link-cb59f85d-9e57-4ec9-9eeb-0b6ebad0385a",
+      "sourceId": "sc-2f4b6ac3-c15c-4158-bdab-f2235cc469fd",
+      "targetId": "sc-cc602527-aed3-4ef3-945e-385c954fa76c",
+      "sourceTitle": "Học tập và trí nhớ",
+      "targetTitle": "Nhắc lại kiến thức",
+      "relationshipType": "Bổ sung",
+      "conceptA": "",
+      "conceptB": "",
+      "commonality": "Ví dụ về cách đọc lại.",
+      "whyUseful": "",
+      "limitation": "",
+      "newInsightOrQuestion": "",
+      "isHypothesis": false
+    }
+  ]
+}

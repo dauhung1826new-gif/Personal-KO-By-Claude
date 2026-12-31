@@ -1,0 +1,10 @@
+export const STORAGE_KEY_LEGACY_ITEMS = 'pkos_knowledge_items_v1';
+export const STORAGE_KEY_LEGACY_LINKS = 'pkos_knowledge_links_v1';
+export const STORAGE_AUTHORITY_KEY = 'pkos_storage_authority_v1';
+export const SESSION_DRAFT_KEY = 'pkm_ingestion_draft';
+export const PKOS_DB_NAME = 'pkos_db_v1';
+export const PKOS_DB_VERSION = 1;
+export const STORE_ITEMS = 'items';
+export const STORE_LINKS = 'links';
+export const STORE_MIGRATION_META = 'migration_meta';
+export const MIGRATION_META_RECORD_ID = 'localStorage_to_indexeddb_v1';

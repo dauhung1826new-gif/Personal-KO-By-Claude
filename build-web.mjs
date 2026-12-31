@@ -1,0 +1,24 @@
+// Đóng gói thư mục docs/ để đăng lên máy chủ HTTPS tĩnh (GitHub Pages...).
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('./',import.meta.url)),src=path.join(root,'preview'),out=path.join(root,'docs');
+fs.rmSync(out,{recursive:true,force:true});
+fs.cpSync(src,out,{recursive:true,filter:p=>!p.includes('__tests__')});
+fs.copyFileSync(path.join(root,'web-src','pwa.js'),path.join(out,'pwa.js'));
+let html=fs.readFileSync(path.join(out,'index.html'),'utf8');
+const csp="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'";
+html=html.replace('<meta charset="utf-8">',`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}">`);
+const a=html.indexOf('<div class="study-panel" id="pwaPanel">'),z=html.indexOf('<details class="advanced">');
+const full=html.indexOf('<div class="study-panel"><h3>Sao lưu toàn bộ');
+if(a<0||z<0||full<a)throw Error('Không tìm thấy bảng offline');
+html=html.slice(0,a)+'<div class="study-panel" id="pwaPanel"><h3>Cài lên máy & dùng offline</h3><p id="pwaStatus" role="status">Đang chuẩn bị…</p><div class="study-actions"><button id="pwaUpdate" class="primary" hidden>Cập nhật bản mới</button><button id="pwaInstall" hidden>Cài ứng dụng</button><button id="pwaOcr">Tải trước bộ đọc ảnh/PDF (khoảng 13 MB)</button></div><p class="hint"><b>iPhone:</b> mở bằng Safari → nút Chia sẻ → Thêm vào MH chính, rồi luôn mở từ biểu tượng đó (dữ liệu của biểu tượng tách riêng với Safari). <b>Android / laptop:</b> Chrome hoặc Edge → menu → Cài đặt ứng dụng.</p></div>'+html.slice(full);
+fs.writeFileSync(path.join(out,'index.html'),html);
+const all=[];(function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);e.isDirectory()?walk(f):all.push(path.relative(out,f).split(path.sep).join('/'));}})(out);
+const heavy=n=>n.startsWith('engines/')||n.startsWith('ocr-models/');
+const hash=names=>{const h=crypto.createHash('sha256');for(const n of names.sort())h.update(n).update(fs.readFileSync(path.join(out,n)));return h.digest('hex').slice(0,16);};
+const shell=all.filter(n=>!heavy(n)),engine=all.filter(heavy);
+const need=['engines/manifest.json','engines/tesseract/tesseract.min.js','engines/tesseract/worker.min.js','engines/core/tesseract-core-simd-lstm.wasm.js','engines/pdf/pdf.mjs','engines/pdf/pdf.worker.mjs',...engine.filter(n=>n.startsWith('ocr-models/'))].filter(n=>all.includes(n));
+fs.writeFileSync(path.join(out,'ocr-files.json'),JSON.stringify(need));shell.push('ocr-files.json');
+const template=fs.readFileSync(path.join(root,'web-src','sw.js'),'utf8');
+fs.writeFileSync(path.join(out,'sw.js'),template.replace('__SHELL__',JSON.stringify(shell)).replace('__ENGINE_ID__',hash(engine)).replace('__APP_ID__',hash([...shell])+hash(engine).slice(0,4)+crypto.createHash('sha256').update(template).digest('hex').slice(0,4)));
+fs.writeFileSync(path.join(out,'.nojekyll'),'');
+console.log(`docs/: ${shell.length} tệp giao diện, ${engine.length} tệp đọc ảnh/PDF`);

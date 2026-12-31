@@ -1,0 +1,60 @@
+{
+  "format": "PKO-COURSES",
+  "version": 1,
+  "courses": [
+    {
+      "id": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3",
+      "name": "Đề mẫu OCR tự tạo",
+      "goal": "Đề đã duyệt từ Mr. Đậu OCR; tự đánh giá đáp án. Revision: 7459230cc1f9f35efe415815555050f752d6a00c44b32e84ffce01d7220acb35",
+      "exam": ""
+    }
+  ],
+  "chapters": [
+    {
+      "id": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3:chapter",
+      "courseId": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3",
+      "name": "Bài luyện từ OCR",
+      "goal": "Đối chiếu đáp án gốc; tự đánh giá.",
+      "confidence": 0,
+      "sources": []
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3:ce429d2eb0e81f433c069064",
+      "chapterId": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3:chapter",
+      "question": "Câu 1. Trái Đất quay quanh Mặt Trời. (Đúng/Sai)",
+      "answer": "Đ",
+      "source": null
+    },
+    {
+      "id": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3:40002828be3b3d94e75bf140",
+      "chapterId": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3:chapter",
+      "question": "Câu 2. Xét các ý sau (Đúng/Sai)\n\nLựa chọn:\nA. 2 là số nguyên tố\nB. 4 là số lẻ",
+      "answer": "A=Đ,B=S",
+      "source": null
+    },
+    {
+      "id": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3:bb7115089a837ac9b6f85789",
+      "chapterId": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3:chapter",
+      "question": "Câu 3. Thủ đô của Việt Nam là ______.",
+      "answer": "=Hà Nội|Ha Noi",
+      "source": null
+    },
+    {
+      "id": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3:db3c9df3320ca6fc51af7e12",
+      "chapterId": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3:chapter",
+      "question": "Câu 4. Sắp xếp các số theo thứ tự tăng dần\n\nLựa chọn:\nA. 9\nB. 1\nC. 5",
+      "answer": "B-C-A",
+      "source": null
+    },
+    {
+      "id": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3:c642acae92d60dea042d1b6a",
+      "chapterId": "ocr:exam-35dedb491eadbb79b42438be1a7ec7c8b478e563cc9f2bc8150e80d8c8f6e0d3:chapter",
+      "question": "Câu 5. Nối quốc gia với thủ đô\n\nVế trái:\n1. Nhật Bản\n2. Pháp\n\nLựa chọn:\nA. Paris\nB. Tokyo",
+      "answer": "1=B,2=A",
+      "source": null
+    }
+  ],
+  "attempts": []
+}
