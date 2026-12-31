@@ -1,4 +1,4 @@
-# Sổ Thông Thái (RC6)
+# Sổ Thông Thái (RC7)
 Sổ tự học cá nhân, dùng được trên laptop và điện thoại, mở được khi mất mạng sau lần tải đầu.
 
 ## Thư mục

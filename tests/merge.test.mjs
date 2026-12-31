@@ -23,3 +23,16 @@ test('MERGE02 different notes are both kept; done task stays done',()=>{
 test('MERGE03 same id with different creation date is refused',()=>{
  assert.throws(()=>mergeParts(parts({knowledge:{items:[item('a')],links:[]}}),parts({knowledge:{items:[{...item('a'),dateAdded:'2020-01-01'}],links:[]}})),/Chưa gộp gì/);
 });
+test('MERGE04 deletion wins over the other copy and clears its references',()=>{
+ const study={...emptyStudy(),notes:[{id:'a',dateAdded:d,text:'n',updated:1}]};
+ const mine=parts({workspace:{...emptyWorkspace(),deleted:[{id:'a',at:5}]}});
+ const theirs=parts({knowledge:{items:[item('a'),item('b')],links:[]},study});
+ const m=mergeParts(mine,theirs).parts;
+ assert.deepEqual(m.knowledge.items.map(i=>i.id),['b']);assert.equal(m.study.notes.length,0);
+ const back=mergeParts(theirs,mine);assert.equal(back.count.removed,1);assert.deepEqual(back.parts.knowledge.items.map(i=>i.id),['b']);
+});
+test('MERGE05 the later edit wins',()=>{
+ const side=(title,at)=>parts({knowledge:{items:[{...item('a'),title}],links:[]},workspace:{...emptyWorkspace(),...(at&&{edits:[{id:'a',at}]})}});
+ assert.equal(mergeParts(side('cũ'),side('mới',5)).parts.knowledge.items[0].title,'mới');
+ assert.equal(mergeParts(side('mới',9),side('cũ',5)).parts.knowledge.items[0].title,'mới');
+});

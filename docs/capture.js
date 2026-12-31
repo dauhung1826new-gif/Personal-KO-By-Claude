@@ -1,6 +1,6 @@
 import {uuid} from './study-lock.js';
 export const INBOX='__pko_sc_inbox';
-export const DOMAINS=['Tâm lý & Hành vi','Tư duy hệ thống & Trí tuệ','Kinh tế & Ra quyết định','Công nghệ & AI','Sức khỏe & Khoa học','Giao tiếp & Đạo đức','Quản trị & Năng suất'];
+export const DOMAINS=['Tâm lý & Hành vi','Tư duy hệ thống & Trí tuệ','Kinh tế & Ra quyết định','Công nghệ & AI','Sức khỏe & Khoa học','Giao tiếp & Đạo đức','Quản trị & Năng suất','Chưa phân loại'];
 export const RELATIONS=['Tương đồng','Bổ sung','Mâu thuẫn/Phản biện','Nhân quả','Nguyên lý chung - Ca cụ thể','Mô hình tư duy chung','Điều kiện biên'];
 export const MAX_TEXT=200000, MAX_URL=4096;
 const hosts={youtube:['youtube.com','www.youtube.com','m.youtube.com','youtu.be'],instagram:['instagram.com','www.instagram.com'],threads:['threads.net','www.threads.net','threads.com','www.threads.com'],facebook:['facebook.com','www.facebook.com','m.facebook.com','fb.watch'],tiktok:['tiktok.com','www.tiktok.com','vm.tiktok.com','vt.tiktok.com']};

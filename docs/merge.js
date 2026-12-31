@@ -3,6 +3,7 @@ import {fold,validateWorkspace} from './workspace.js';
 import {validateStudy} from './study.js';
 import {validateCourses} from './courses.js';
 import {validateResearch} from './research.js';
+import {purgeParts} from './purge.js';
 
 const byId=a=>new Map(a.map(x=>[x.id,x]));
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -68,7 +69,21 @@ function mergeWorkspace(l,r,count){
  return validateWorkspace({...l,collections,reviews:[...reviews.values()]});
 }
 
+const latest=(a=[],b=[])=>{const m=new Map(a.map(x=>[x.id,x.at]));for(const x of b)if(!(m.get(x.id)>=x.at))m.set(x.id,x.at);return [...m].map(([id,at])=>({id,at}));};
+// Bản sửa sau cùng thắng.
+function applyEdits(local,remote){
+ const mine=new Map((local.workspace.edits||[]).map(x=>[x.id,x.at])),theirs=new Map(remote.knowledge.items.map(i=>[i.id,i]));
+ const newer=new Set((remote.workspace.edits||[]).filter(x=>!(mine.get(x.id)>=x.at)).map(x=>x.id));
+ let edited=0;
+ const items=local.knowledge.items.map(i=>{const r=theirs.get(i.id);if(!r||!newer.has(i.id)||r.dateAdded!==i.dateAdded||same(i,r))return i;edited++;return r;});
+ return {edited,local:{...local,knowledge:{...local.knowledge,items}}};
+}
 export function mergeParts(local,remote){
- const count={added:0,updated:0,kept:0};
- return {count,parts:{knowledge:mergeKnowledge(local.knowledge,remote.knowledge,count),study:mergeStudy(local.study,remote.study,count),courses:mergeCourses(local.courses,remote.courses,count),research:mergeResearch(local.research,remote.research,count),workspace:mergeWorkspace(local.workspace,remote.workspace,count)}};
+ const count={added:0,updated:0,kept:0,removed:0};
+ const deleted=latest(local.workspace.deleted,remote.workspace.deleted),edits=latest(local.workspace.edits,remote.workspace.edits),gone=new Set(deleted.map(x=>x.id));
+ count.removed=local.knowledge.items.filter(i=>gone.has(i.id)).length;
+ const applied=applyEdits(local,remote);count.updated+=applied.edited;
+ local=purgeParts(applied.local,gone);remote=purgeParts(remote,gone);
+ const marks={...(deleted.length&&{deleted}),...(edits.length&&{edits})};
+ return {count,gone,parts:{knowledge:mergeKnowledge(local.knowledge,remote.knowledge,count),study:mergeStudy(local.study,remote.study,count),courses:mergeCourses(local.courses,remote.courses,count),research:mergeResearch(local.research,remote.research,count),workspace:{...mergeWorkspace(local.workspace,remote.workspace,count),...marks}}};
 }
