@@ -1,6 +1,7 @@
 import './note-archive.js';
 import {setupMerge} from './merge-ui.js';
 import {setupHome} from './home.js';
+import {setupAutoSync} from './auto-sync.js';
 import {setupItemActions} from './item-actions.js';
 import {setupKnowledgeSearch} from './knowledge-search-ui.js';
 import {setupReaderTools} from './reader-tools.js';
@@ -174,6 +175,7 @@ if(!crypto.subtle){
 setupMerge({repo,getAttachments:()=>attachments,refresh,isReady:()=>ready&&!busy&&!hasPendingRestore(localStorage),download,linked:link.linked});
 const home=setupHome({repo,refresh,openReader,setView,getSnapshot:()=>snapshot,isReady:()=>ready&&!busy&&!hasPendingRestore(localStorage)});
 setupItemActions({repo,getAttachments:()=>attachments,getSelected:()=>selected,getSnapshot:()=>snapshot,refresh,reopen:showReader,isReady:()=>ready&&!busy&&!hasPendingRestore(localStorage),linked:link.linked,note});
+setupAutoSync({repo,getAttachments:()=>attachments,refresh,download,linked:link.linked,isReady:()=>ready&&!busy&&!job&&!hasPendingRestore(localStorage),canApply:()=>!busy&&!job&&!$('reader').open&&!study.hasReaderDraft()});
 setupPwa();
 setupPrivateSync();
 setupRevisionSync();

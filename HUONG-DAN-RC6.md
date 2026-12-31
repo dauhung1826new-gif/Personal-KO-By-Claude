@@ -1,4 +1,4 @@
-# Sổ Thông Thái RC7
+# Sổ Thông Thái RC8
 ## Đưa lên để dùng trên điện thoại và laptop
 1. Mã đã nằm trong repo Personal-KO-By-Claude. Repo đang riêng tư: GitHub Pages cho repo riêng tư cần gói trả phí; gói miễn phí thì phải chuyển repo sang công khai (Settings → General → Change visibility).
 2. Settings → Pages → Deploy from a branch → main, thư mục /docs.
@@ -12,3 +12,14 @@ Mục đã xóa ở một máy sẽ bị xóa ở máy kia khi gộp (có báo t
 
 ## Lưu nhanh và cập nhật
 Trang đầu: dán link hoặc chữ rồi bấm Lưu. Android: sau khi cài app, dùng nút Chia sẻ của app khác và chọn Sổ Thông Thái. Khi có bản mới: Đồng bộ & sao lưu → Cập nhật bản mới.
+
+## Đồng bộ tự động (làm một lần)
+1. Tạo repo mới tên So-Thong-Thai-Data, chọn **Private**: https://github.com/new
+2. Tạo mã truy cập: https://github.com/settings/personal-access-tokens/new
+   - Token name: so-thong-thai. Expiration: chọn hạn dài nhất bạn thấy yên tâm.
+   - Repository access: Only select repositories → So-Thong-Thai-Data.
+   - Permissions → Repository permissions → Contents → Read and write.
+   - Bấm Generate token và chép mã (chỉ hiện một lần).
+3. Trên app, mỗi máy: Đồng bộ & sao lưu → điền tên-tài-khoản/So-Thong-Thai-Data, mã, mật khẩu đồng bộ → Bật đồng bộ. Máy đầu tiên nhập mật khẩu hai lần.
+Không gửi mã hay mật khẩu vào khung chat nào. Mất máy thì xóa mã trên GitHub.
+Mỗi lần đồng bộ có thay đổi, GitHub giữ thêm một bản của tệp dữ liệu; nhiều ảnh, PDF sẽ làm repo dữ liệu lớn dần.

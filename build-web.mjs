@@ -5,7 +5,7 @@ fs.rmSync(out,{recursive:true,force:true});
 fs.cpSync(src,out,{recursive:true,filter:p=>!p.includes('__tests__')});
 fs.copyFileSync(path.join(root,'web-src','pwa.js'),path.join(out,'pwa.js'));
 let html=fs.readFileSync(path.join(out,'index.html'),'utf8');
-const csp="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'";
+const csp="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://api.github.com; worker-src 'self'; base-uri 'none'; form-action 'none'";
 html=html.replace('<meta charset="utf-8">',`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}">`);
 const a=html.indexOf('<div class="study-panel" id="pwaPanel">'),z=html.indexOf('<details class="advanced">');
 const full=html.indexOf('<div class="study-panel"><h3>Sao lưu toàn bộ');
