@@ -48,11 +48,11 @@ export function readingFrom(data){
 export function looksKorean(reading){
   const letters=reading.text.replace(/[^\p{L}]/gu,'');
   const hangul=(letters.match(/[\uac00-\ud7af]/gu)||[]).length;
-  return reading.confidence>=60&&hangul>=8&&hangul>letters.length*.4;
+  return reading.confidence>=60&&hangul>=4&&hangul>letters.length*.4;
 }
 
 // Nắn dòng chữ cong/nghiêng (trang sách không phẳng). Nhận ảnh đã làm phẳng bóng.
-// Đo độ dốc của từng đoạn dòng, khớp thành một mặt cong trơn, rồi kéo thẳng. Trả về null nếu trang quá ít chữ.
+// Đo độ dốc của từng đoạn dòng, khớp thành một mặt cong trơn, rồi kéo thẳng. Trả về {data,rowOf}, hoặc null nếu trang quá ít chữ.
 export function straightenLines(rgba,width,height){
   const k=4,w=Math.floor(width/k),h=Math.floor(height/k);if(w<64||h<64)return null;
   const ink=new Uint8Array(w*h);
@@ -106,5 +106,7 @@ export function straightenLines(rgba,width,height){
       out[i]=out[i+1]=out[i+2]=v;out[i+3]=255;
     }
   }
-  return out;
+  // Điểm (x,y) trên ảnh gốc nằm ở dòng nào sau khi nắn: dùng để cắt đúng vùng đã khoanh.
+  const rowOf=(x,y)=>{const fc=Math.max(0,Math.min(cols-2,x/step|0)),tc=x/step-fc,at=r=>map[r*cols+fc]*(1-tc)+map[r*cols+fc+1]*tc;let r=0;while(r<lines-1&&at(r+1)<y)r++;const a=at(r),b=at(Math.min(lines-1,r+1));return Math.max(0,Math.min(height,first+step*(r+(b>a?(y-a)/(b-a):0))));};
+  return {data:out,rowOf};
 }
