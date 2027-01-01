@@ -43,3 +43,15 @@ export function weekText(s){
  return ['Nhìn lại 7 ngày',`Đã lưu ${s.saved.length} điều, xem lại ${s.reviewed} mục, thử áp dụng ${s.tries} lần.`,
   ...(s.topics.length?['Chủ đề: '+s.topics.map(([t,n])=>`#${t} (${n})`).join(', ')]:[]),...s.saved.slice(0,30).map(i=>'- '+i.title)].join('\n');
 }
+
+// Kho trích dẫn. Giống việc áp dụng: bỏ là đánh dấu, để máy bản cũ không làm mất.
+const quotes=w=>w.quotes||[];
+export const liveQuotes=w=>quotes(w).filter(q=>!q.removed).sort((a,b)=>b.created-a.created);
+export function addQuote(w,id,item,text,at){
+ text=String(text).replace(/\n{3,}/g,'\n\n').trim();
+ if(!text)throw Error('Bôi đen hoặc dán câu muốn giữ.');
+ if(text.length>2000)throw Error('Trích dẫn dài quá 2.000 ký tự, hãy chọn đoạn ngắn hơn.');
+ if(liveQuotes(w).some(q=>q.itemId===item.id&&q.text===text))throw Error('Câu này đã có trong kho.');
+ return validateWorkspace({...w,quotes:[...quotes(w),{id,itemId:item.id,itemTitle:String(item.title).slice(0,200),text,created:at,removed:false}]});
+}
+export const removeQuote=(w,id)=>validateWorkspace({...w,quotes:quotes(w).map(q=>q.id===id?{...q,removed:true}:q)});

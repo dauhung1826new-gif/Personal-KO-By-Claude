@@ -47,3 +47,10 @@ Mỗi lần đồng bộ có thay đổi, GitHub giữ thêm một bản của t
 
 - Trong Đồng bộ & sao lưu, mở "Thay mã / ghi ngày hết hạn" và ghi ngày mã GitHub hết hạn (làm trên mỗi máy). Sổ nhắc trước 14 ngày.
 - Thay mã tại chỗ đó, không cần tắt đồng bộ hay nhập lại mật khẩu.
+
+## Mới ở RC14
+
+- Xuất ghi chú để đọc: Đồng bộ & sao lưu → "Xuất ghi chú để đọc".
+- Kho trích dẫn: khi đọc, bôi đen câu hay rồi bấm "+ Trích dẫn". Xem ở menu "Trích dẫn".
+- Chụp trang sách: nút trên trang đầu và trong hộp Thu thập. Chữ đọc được tự điền, bạn kiểm tra rồi bấm "Lưu vào sổ".
+- Cập nhật cả hai máy trước khi dùng trích dẫn.

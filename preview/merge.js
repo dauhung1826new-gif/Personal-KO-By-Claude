@@ -67,7 +67,8 @@ function mergeWorkspace(l,r,count){
  const collections=union(l.collections,r.collections.map(x=>({...x,id:col(x.id)})),(a,b)=>({...a,members:refs(a.members,b.members)}),count);
  const reviews=new Map(l.reviews.map(x=>[x.id,x]));for(const x of r.reviews)if(!reviews.has(x.id)||x.at>reviews.get(x.id).at)reviews.set(x.id,x);
  const actions=union(l.actions||[],r.actions||[],(a,b)=>({...a,tries:[...new Set([...a.tries,...b.tries])].sort((x,y)=>x-y).slice(-400),done:a.done||b.done,removed:a.removed||b.removed}),count);
- return validateWorkspace({...l,collections,reviews:[...reviews.values()],...((l.actions||r.actions)&&{actions})});
+ const quotes=union(l.quotes||[],r.quotes||[],(a,b)=>({...a,removed:a.removed||b.removed}),count);
+ return validateWorkspace({...l,...((l.quotes||r.quotes)&&{quotes}),collections,reviews:[...reviews.values()],...((l.actions||r.actions)&&{actions})});
 }
 
 const latest=(a=[],b=[])=>{const m=new Map(a.map(x=>[x.id,x.at]));for(const x of b)if(!(m.get(x.id)>=x.at))m.set(x.id,x.at);return [...m].map(([id,at])=>({id,at}));};

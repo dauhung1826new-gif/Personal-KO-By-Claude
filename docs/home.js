@@ -1,6 +1,7 @@
 import {DOMAINS,FAV,visibleTags} from './capture.js';
+import {fold} from './workspace.js';
 import {readWorkspace,WORKSPACE_KEY} from './workspace.js';
-import {dueForReading,rate,openActions,addAction,tryAction,finishAction,removeAction,weekSummary,weekText,localDay} from './learning.js';
+import {dueForReading,rate,openActions,addAction,tryAction,finishAction,removeAction,weekSummary,weekText,localDay,liveQuotes,addQuote,removeQuote} from './learning.js';
 import {uuid} from './study-lock.js';
 
 const DAY=86400000;
@@ -42,7 +43,7 @@ export function setupHome({repo,refresh,openReader,isReady,getSnapshot,setView,o
   const recent=[...items].reverse().sort((a,b)=>String(b.dateAdded).localeCompare(String(a.dateAdded))).slice(0,5);
   $('recentItems').replaceChildren(...(recent.length?recent.map(row):[el('p','Chưa có gì. Lưu điều hay đầu tiên ở ô phía trên.')]));
   const workspace=readWorkspace(localStorage),due=dueForReading(items,workspace).slice(0,3);
-  renderLearning(items,workspace);
+  renderLearning(items,workspace);renderQuotes();
   $('againSection').hidden=!items.length;
   const older=items.some(i=>describe(i).when!=='Hôm nay');
   $('againItems').replaceChildren(...(due.length?due.map(reviewCard):[el('p',older?'Bạn đã đọc lại hết phần của hôm nay.':'Điều mới lưu sẽ quay lại đây từ ngày mai.')]));
@@ -79,6 +80,20 @@ export function setupHome({repo,refresh,openReader,isReady,getSnapshot,setView,o
   $('weekTopics').replaceChildren(...s.topics.map(([t,n])=>link(`#${t}  ${n}`,()=>openTopic(t))));
   $('weekItems').replaceChildren(...s.saved.slice(0,10).map(i=>{const b=link(describe(i).title,()=>openReader(i.id));b.className='week-item';return b;}));
  }
+ // Kho trích dẫn. Nhớ đoạn đang bôi đen vì bấm nút có thể làm mất vùng chọn trên điện thoại.
+ let picked='',quoteItem=null;
+ document.addEventListener('selectionchange',()=>{const s=getSelection(),text=String(s).trim();if(text&&s.anchorNode&&$('readerContent').contains(s.anchorNode))picked=text;});
+ $('reader').addEventListener('close',()=>{picked='';});
+ function openQuote(id){quoteItem=getSnapshot().items.find(i=>i.id===id);if(!quoteItem)return;$('quoteText').value=picked&&String(quoteItem.rawContent||'').includes(picked.slice(0,40))?picked:'';picked='';$('quoteStatus').textContent='';$('quoteFor').textContent='Từ: '+quoteItem.title;$('quoteDialog').showModal();$('quoteText').focus();}
+ $('quoteClose').addEventListener('click',()=>$('quoteDialog').close());
+ $('quoteForm').addEventListener('submit',async e=>{e.preventDefault();const text=$('quoteText').value;try{addQuote(readWorkspace(localStorage),uuid(),quoteItem,text,Date.now());}catch(err){$('quoteStatus').textContent=err.message;return;}if(await save_ws(w=>addQuote(w,uuid(),quoteItem,text,Date.now()))){$('quoteDialog').close();toast('Đã cất vào kho trích dẫn.');}});
+ function renderQuotes(){
+  const all=liveQuotes(readWorkspace(localStorage)),tokens=fold($('quoteSearch').value).split(/\s+/).filter(Boolean),shown=all.filter(q=>tokens.every(t=>fold(q.text+' '+q.itemTitle).includes(t)));
+  $('quoteList').replaceChildren(...(shown.length?shown.map(q=>{const card=el('article','');card.className='quote';const row=el('div','');row.className='action-buttons';
+   row.append(link('Chép',async()=>{try{await navigator.clipboard.writeText(`"${q.text}"\n(${q.itemTitle})`);toast('Đã chép.');}catch{toast('Máy không cho chép tự động.');}}),link('Mở mục',()=>openReader(q.itemId)),link('Bỏ',()=>{if(confirm('Bỏ trích dẫn này?'))void save_ws(w=>removeQuote(w,q.id));}));
+   card.append(el('blockquote',q.text),el('small',q.itemTitle),row);return card;}):[el('p',all.length?'Không có trích dẫn khớp.':'Chưa có trích dẫn nào. Khi đọc một mục, bôi đen câu hay rồi bấm "+ Trích dẫn".')]));
+ }
+ $('quoteSearch').addEventListener('input',renderQuotes);
  $('weekCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(weekText(weekSummary(getSnapshot().items,readWorkspace(localStorage))));toast('Đã chép bản tóm tắt.');}catch{toast('Máy không cho chép tự động.');}});
  // Việc áp dụng, thêm từ màn hình đọc.
  let actionItem=null;
@@ -99,6 +114,8 @@ export function setupHome({repo,refresh,openReader,isReady,getSnapshot,setView,o
  const toFiles=()=>{setView('capture');document.querySelector('[data-kind="attachment"]').click();$('attachmentFile').click();};
  $('quickForm').addEventListener('submit',e=>{e.preventDefault();void save(box,status,false,item=>status.replaceChildren(el('span','Đã lưu. '),link('Mở để sửa',()=>openReader(item.id))));});
  $('quickFile').addEventListener('click',toFiles);
+ $('quickPhoto').addEventListener('click',()=>$('cameraInput').click());
+ $('modalPhoto').addEventListener('click',()=>{$('quickDialog').close();$('cameraInput').click();});
  // Hộp thu thập nhanh, mở được từ mọi màn hình.
  const dialog=$('quickDialog'),area=$('modalText'),note=$('modalStatus');
  function openQuick(){
@@ -119,5 +136,5 @@ export function setupHome({repo,refresh,openReader,isReady,getSnapshot,setView,o
  if(shared){box.value=shared;status.textContent='Nội dung được chia sẻ. Bấm Lưu để giữ lại.';history.replaceState(null,'',location.pathname);}
  $('topSearch').addEventListener('submit',e=>{e.preventDefault();$('search').value=$('topSearchInput').value.replace(/#/g,'').trim();setView('all');$('search').dispatchEvent(new Event('input',{bubbles:true}));});
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();const f=$('topSearchInput');(f.offsetParent?f:$('studyQuickSearch')).focus();}});
- return {render,openAction};
+ return {render,openAction,openQuote};
 }
