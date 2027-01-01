@@ -32,3 +32,10 @@ Mỗi lần đồng bộ có thay đổi, GitHub giữ thêm một bản của t
 - Nút ☆ Yêu thích khi đang đọc một mục.
 - "Hôm nay đọc lại": mục cũ lâu chưa xem, bấm "Đã nhớ" để ẩn trong 3 ngày.
 - Các mục ít dùng nằm trong "Khác" ở menu.
+
+## Mới ở RC12
+
+- Ôn cách quãng: "Nhớ" thì mục quay lại sau 3, 7, 14, 30 rồi 60 ngày; "Chưa nhớ" thì mai nhắc lại.
+- Việc áp dụng: khi đang đọc một mục, bấm "+ Việc áp dụng". Việc hiện ở trang đầu.
+- Nhìn lại 7 ngày ở cuối trang đầu.
+- Cập nhật cả điện thoại và laptop trước khi dùng "Việc áp dụng", vì bản cũ không hiểu dữ liệu mới.

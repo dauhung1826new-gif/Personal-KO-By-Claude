@@ -1,7 +1,7 @@
 // Dùng mốc của lần đồng bộ trước: bên nào không đổi thì nhận theo bên đã đổi (kể cả bỏ đi).
 const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
 export const stable=v=>JSON.stringify(canon(v));
-export const LISTS={knowledge:['items','links'],study:['tasks','notes','cards','sessions'],courses:['courses','chapters','exercises','attempts'],research:['projects','papers','evidence','journal'],workspace:['collections','reviews']};
+export const LISTS={knowledge:['items','links'],study:['tasks','notes','cards','sessions'],courses:['courses','chapters','exercises','attempts'],research:['projects','papers','evidence','journal'],workspace:['collections','reviews','actions']};
 function list(base=[],local=[],remote=[],drop=true){
  const was=new Map(base.map(x=>[x.id,stable(x)])),l=new Map(local.map(x=>[x.id,x])),r=new Map(remote.map(x=>[x.id,x]));
  for(const [id,old] of was){
@@ -19,7 +19,7 @@ export function rebase(base,local,remote){
  const a={...local},b={...remote};
  for(const [group,names] of Object.entries(LISTS)){
   a[group]={...local[group]};b[group]={...remote[group]};
-  for(const name of names)[a[group][name],b[group][name]]=list(base[group]?.[name],local[group][name],remote[group][name],name!=='items');
+  for(const name of names)[a[group][name],b[group][name]]=list(base[group]?.[name],local[group][name],remote[group][name],name!=='items'&&name!=='actions');
  }
  return [a,b];
 }

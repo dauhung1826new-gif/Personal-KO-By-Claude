@@ -82,6 +82,7 @@ async function openReader(id,term='',section='source',expectedDate=null){if(busy
 $('closeReader').addEventListener('click',()=>$('reader').close());$('reader').addEventListener('close',()=>{readerEpoch++;releaseReader();readerTools.close();});
 async function mutate(fn,success){if(busy||!ready||!selected)return;const id=selected;busy=true;updateButtons();try{await fn(id);await refresh();showReader(id);note(success,false,'readerStatus')}catch(e){note(e.message,true,'readerStatus')}finally{busy=false;updateButtons();}}
 $('saveClassification').addEventListener('click',()=>mutate(async id=>stampEdit(id,await repo.classify(id,$('editDomain').value,$('editTags').value)),'Đã lưu phân loại.'));
+$('actionItem').addEventListener('click',()=>{if(selected)home.openAction(selected);});
 $('favItem').addEventListener('click',()=>mutate(async id=>stampEdit(id,await repo.favorite(id,!snapshot.items.find(x=>x.id===id).tags?.includes(FAV))),'Đã cập nhật yêu thích.'));
 $('archive').addEventListener('click',()=>mutate(id=>repo.archive(id,!snapshot.items.find(x=>x.id===id).tags?.includes(INBOX)),'Đã cập nhật vị trí mục.'));
 $('saveLink').addEventListener('click',()=>mutate(id=>repo.link(id,$('target').value,$('relation').value,$('reason').value,$('hypothesis').checked),'Đã tạo liên kết thủ công.'));

@@ -1,12 +1,10 @@
 import {DOMAINS,FAV,visibleTags} from './capture.js';
-import {rediscover,readWorkspace,markReviewed,WORKSPACE_KEY} from './workspace.js';
+import {readWorkspace,WORKSPACE_KEY} from './workspace.js';
+import {dueForReading,rate,openActions,addAction,tryAction,finishAction,removeAction,weekSummary,weekText,localDay} from './learning.js';
+import {uuid} from './study-lock.js';
 
 const DAY=86400000;
-// Đến lượt đọc lại: lưu từ hôm trước và chưa xem lại trong 3 ngày.
-export function dueForReading(items,workspace,now=Date.now()){
- const seen=new Map(workspace.reviews.map(r=>[r.id,r.at])),today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(now);
- return rediscover(items,workspace).filter(i=>i.dateAdded<today&&now-(seen.get(i.id)??0)>3*DAY);
-}
+export {dueForReading};
 export const hashtags=text=>[...new Set([...text.matchAll(/(?:^|\s)#([\p{L}\p{N}_-]{1,60})/gu)].map(m=>m[1]))].slice(0,20);
 
 // Cách hiện một mục trên trang đầu: tiêu đề gọn, đoạn trích không lặp lại tiêu đề, ngày dễ đọc.
@@ -43,7 +41,8 @@ export function setupHome({repo,refresh,openReader,isReady,getSnapshot,setView,o
   $('homeTopics').replaceChildren(...[...count].sort((a,b)=>b[1]-a[1]).slice(0,12).map(([t,n])=>link(`#${t}  ${n}`,()=>openTopic(t))));
   const recent=[...items].reverse().sort((a,b)=>String(b.dateAdded).localeCompare(String(a.dateAdded))).slice(0,5);
   $('recentItems').replaceChildren(...(recent.length?recent.map(row):[el('p','Chưa có gì. Lưu điều hay đầu tiên ở ô phía trên.')]));
-  const due=dueForReading(items,readWorkspace(localStorage)).slice(0,3);
+  const workspace=readWorkspace(localStorage),due=dueForReading(items,workspace).slice(0,3);
+  renderLearning(items,workspace);
   $('againSection').hidden=!items.length;
   const older=items.some(i=>describe(i).when!=='Hôm nay');
   $('againItems').replaceChildren(...(due.length?due.map(reviewCard):[el('p',older?'Bạn đã đọc lại hết phần của hôm nay.':'Điều mới lưu sẽ quay lại đây từ ngày mai.')]));
@@ -54,10 +53,38 @@ export function setupHome({repo,refresh,openReader,isReady,getSnapshot,setView,o
   const d=describe(i),card=el('article','');card.className='review';
   const open=link('',()=>openReader(i.id));open.className='review-open';open.append(el('strong',d.title),...(d.text?[el('small',d.text)]:[]));
   const foot=el('div','');foot.className='review-foot';
-  const done=link('Đã nhớ',()=>{done.disabled=true;done.textContent='✓ Đã nhớ';card.classList.add('leaving');setTimeout(()=>void remembered(i),matchMedia('(prefers-reduced-motion: reduce)').matches?0:550);});done.className='gold';
-  foot.append(el('span',[d.when,...visibleTags(i).slice(0,3).map(t=>'#'+t)].join(' • ')),done);card.append(open,foot);return card;
+  const answer=(label,ok)=>link(label,()=>{for(const b of buttons)b.disabled=true;card.classList.add('leaving');setTimeout(()=>void rated(i,ok),matchMedia('(prefers-reduced-motion: reduce)').matches?0:550);});
+  const buttons=[answer('Chưa nhớ',false),answer('Nhớ',true)];buttons[1].className='gold';
+  const answers=el('div','');answers.className='answers';answers.append(...buttons);
+  foot.append(el('span',[d.when,...visibleTags(i).slice(0,3).map(t=>'#'+t)].join(' • ')),answers);card.append(open,foot);return card;
  }
- async function remembered(item){try{await repo.exclusive(async()=>localStorage.setItem(WORKSPACE_KEY,JSON.stringify(markReviewed(readWorkspace(localStorage),item,Date.now()))));render();toast('Đã ghi nhận. Mục này sẽ quay lại sau vài ngày.');}catch(e){render();status.textContent=e.message;}}
+ // Ghi vào workspace dưới khóa chung rồi vẽ lại.
+ async function save_ws(fn){try{await repo.exclusive(async()=>localStorage.setItem(WORKSPACE_KEY,JSON.stringify(fn(readWorkspace(localStorage)))));render();return true;}catch(e){render();toast(e.message);return false;}}
+ async function rated(item,ok){let days=0;if(await save_ws(w=>{const r=rate(w,item,ok,Date.now());days=r.days;return r.workspace;}))toast(days===1?'Không sao, mai mình nhắc lại.':`Tốt lắm. Hẹn gặp lại sau ${days} ngày.`);}
+ function actionCard(a){
+  const card=el('article','');card.className='action';
+  const source=link(a.itemTitle,()=>openReader(a.itemId));source.className='source-link';
+  const tried=a.tries.some(t=>localDay(t)===localDay(Date.now()));
+  const done=link(tried?'✓ Hôm nay đã thử':'Đã thử hôm nay',async()=>{if(await save_ws(w=>tryAction(w,a.id,Date.now())))toast('Ghi nhận một lần thử.');});done.disabled=tried;done.className='gold';
+  const row=el('div','');row.className='action-buttons';
+  row.append(done,link('Xong hẳn',async()=>{if(await save_ws(w=>finishAction(w,a.id)))toast('Đã hoàn thành việc này.');}),link('Bỏ',()=>{if(confirm('Bỏ việc này khỏi danh sách?'))void save_ws(w=>removeAction(w,a.id));}));
+  card.append(el('strong',a.text),source,el('small',a.tries.length?`Đã thử ${a.tries.length} lần`:'Chưa thử lần nào'),row);return card;
+ }
+ function renderLearning(items,workspace){
+  const todo=openActions(workspace);
+  $('actionSection').hidden=!todo.length;$('actionItems').replaceChildren(...todo.map(actionCard));
+  const s=weekSummary(items,workspace);
+  $('weekSection').hidden=!items.length;
+  $('weekNumbers').replaceChildren(...[[s.saved.length,'điều đã lưu'],[s.reviewed,'mục đã xem lại'],[s.tries,'lần thử áp dụng']].map(([n,label])=>{const d=el('div','');d.append(el('strong',String(n)),el('small',label));return d;}));
+  $('weekTopics').replaceChildren(...s.topics.map(([t,n])=>link(`#${t}  ${n}`,()=>openTopic(t))));
+  $('weekItems').replaceChildren(...s.saved.slice(0,10).map(i=>{const b=link(describe(i).title,()=>openReader(i.id));b.className='week-item';return b;}));
+ }
+ $('weekCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(weekText(weekSummary(getSnapshot().items,readWorkspace(localStorage))));toast('Đã chép bản tóm tắt.');}catch{toast('Máy không cho chép tự động.');}});
+ // Việc áp dụng, thêm từ màn hình đọc.
+ let actionItem=null;
+ function openAction(id){actionItem=getSnapshot().items.find(i=>i.id===id);if(!actionItem)return;$('actionText').value='';$('actionStatus').textContent='';$('actionFor').textContent='Từ: '+actionItem.title;$('actionDialog').showModal();$('actionText').focus();}
+ $('actionClose').addEventListener('click',()=>$('actionDialog').close());
+ $('actionForm').addEventListener('submit',async e=>{e.preventDefault();const text=$('actionText').value;if(!text.trim()){$('actionStatus').textContent='Viết ngắn gọn việc bạn muốn thử.';return;}if(await save_ws(w=>addAction(w,uuid(),actionItem,text,Date.now()))){$('actionDialog').close();toast('Đã thêm vào "Việc muốn thử".');}});
  async function save(field,note,force,done){
   if(!field.value.trim()){note.textContent='Dán link hoặc viết vài dòng trước đã.';return;}
   if(!isReady()||busy){note.textContent='Kho đang bận, thử lại.';return;}
@@ -92,5 +119,5 @@ export function setupHome({repo,refresh,openReader,isReady,getSnapshot,setView,o
  if(shared){box.value=shared;status.textContent='Nội dung được chia sẻ. Bấm Lưu để giữ lại.';history.replaceState(null,'',location.pathname);}
  $('topSearch').addEventListener('submit',e=>{e.preventDefault();$('search').value=$('topSearchInput').value.replace(/#/g,'').trim();setView('all');$('search').dispatchEvent(new Event('input',{bubbles:true}));});
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();const f=$('topSearchInput');(f.offsetParent?f:$('studyQuickSearch')).focus();}});
- return {render};
+ return {render,openAction};
 }

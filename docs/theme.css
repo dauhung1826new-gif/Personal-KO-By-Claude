@@ -63,3 +63,12 @@ img.logo{width:40px;height:40px;background:none;border-radius:0;object-fit:conta
  .modal-foot .hint{display:none}.modal-foot>button{flex:1}
 }
 dialog::backdrop{background:#020617b3}
+.answers{display:flex;gap:8px;flex:none}
+.action{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:14px;padding:14px 16px;margin-bottom:12px;overflow-wrap:anywhere}
+.action strong,.action small{display:block}.action .source-link{display:block;background:none;border:0;padding:4px 0;color:var(--accent);font-size:13px;text-align:left;min-height:32px}
+.action-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.action-buttons button{font-size:13px;padding:6px 12px}
+#weekSection{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 16px;margin-top:18px}#weekSection[open]{padding-bottom:16px}#weekSection>summary{cursor:pointer;font-weight:700;padding:10px 0}
+.week-numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.week-numbers div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.week-numbers strong{display:block;font-size:24px;color:var(--accent)}
+.week-item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-weight:500;overflow-wrap:anywhere}#weekCopy{margin-top:12px}
+#actionDialog{width:min(480px,calc(100% - 24px));padding:18px}
+@media(max-width:820px){dialog#actionDialog[open]{width:calc(100% - 24px);height:auto;max-height:80dvh;margin:auto;border-radius:18px;border:1px solid var(--line)}.review-foot{flex-wrap:wrap}.answers{margin-left:auto}}
