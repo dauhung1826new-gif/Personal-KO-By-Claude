@@ -4,8 +4,8 @@ const noOCR=()=>{throw Error('unexpected OCR')};const noPDF=()=>{throw Error('un
 function fakePdf(texts,{cleanup=()=>{},destroy=()=>{}}={}){return async()=>({numPages:texts.length,getPage:async n=>({getTextContent:async()=>({items:[{str:texts[n-1],hasEOL:true}]}),toImage:async()=>({n}),cleanup}),destroy});}
 test('SC2-01 identical files dedup within current batch',async()=>assert.equal((await validateBatch([png(),png()])).length,1));
 test('SC2-02 invalid signature rejected',async()=>assert.rejects(validateBatch([file('bad.png',[1,2,3])])));
-test('SC2-03 batch count bounded',async()=>assert.rejects(validateBatch(Array.from({length:9},png)),/8 tệp/));
-test('SC2-04 aggregate bytes bounded before reading',async()=>assert.rejects(validateBatch([{size:31*1024*1024}]),/30 MiB/));
+test('SC2-03 batch count bounded',async()=>assert.rejects(validateBatch(Array.from({length:21},png)),/20 tệp/));
+test('SC2-04 aggregate bytes bounded before reading',async()=>assert.rejects(validateBatch([{size:91*1024*1024}]),/90 MiB/));
 test('SC2-05 text extraction handles EOL and nontext items',()=>assert.equal(extractText([{str:'Xin',hasEOL:false},{str:'chào',hasEOL:true},{type:'markedContent'},{str:'한글'}]),'Xin chào\n한글'));
 test('SC2-06 multilingual OCR mock passes chosen language and provenance',async()=>{let calls=0;const r=await readBatch([image()],{language:'vie+eng+kor',ocr:async(_,l)=>{calls++;assert.equal(l,'vie+eng+kor');return 'Xin chào English 안녕'},openPdf:noPDF});assert.equal(calls,1);assert.match(r.text,/chưa xác minh/);assert.match(r.text,/안녕/)});
 test('SC2-07 searchable PDF extracts without OCR',async()=>{const r=await readBatch([doc()],{ocr:noOCR,openPdf:fakePdf(['page one','page two'])});assert.equal(r.parts.length,2);assert.match(r.text,/trang 2/)});

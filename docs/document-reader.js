@@ -1,11 +1,11 @@
 import {ocrResult,qualityWarning} from './ocr-quality.js';
 import {inspectAttachment} from './capture.js';
-export const LIMITS=Object.freeze({files:8,bytes:30*1024*1024,pages:20,pixels:8_000_000,text:200000});
+export const LIMITS=Object.freeze({files:20,bytes:90*1024*1024,pages:20,pixels:8_000_000,text:200000});
 export const LANGS=['auto','vie+eng','vie','eng','kor','vie+eng+kor'];
 export const PDF_MODES=['auto','ocr','text'];
 export function abortCheck(signal){if(signal?.aborted)throw new DOMException('Đã hủy nhận dạng.','AbortError');}
 export function pixelScale(w,h,max=LIMITS.pixels){if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)throw Error('Kích thước trang/ảnh không hợp lệ.');return Math.min(1,Math.sqrt(max/(w*h)),4096/w,4096/h);}
-export async function validateBatch(files){if(!files.length||files.length>LIMITS.files)throw Error('Chọn từ 1 đến 8 tệp.');if(files.reduce((n,f)=>n+f.size,0)>LIMITS.bytes)throw Error('Tổng dung lượng vượt 30 MiB.');const result=[];for(const f of files){const info=await inspectAttachment(f);if(!result.some(r=>r.info.hash===info.hash))result.push({file:f,info});}return result;}
+export async function validateBatch(files){if(!files.length||files.length>LIMITS.files)throw Error('Chọn từ 1 đến 20 tệp.');if(files.reduce((n,f)=>n+f.size,0)>LIMITS.bytes)throw Error('Tổng dung lượng vượt 90 MiB.');const result=[];for(const f of files){const info=await inspectAttachment(f);if(!result.some(r=>r.info.hash===info.hash))result.push({file:f,info});}return result;}
 export function extractText(items){let text='';for(const it of items){if(typeof it.str!=='string')continue;text+=it.str+(it.hasEOL?'\n':' ');}return text.trim();}
 export function composeResult(parts){let s='';for(const p of parts){const segment=`[${p.name.replace(/[\r\n]/g,' ')}${p.page?' · trang '+p.page:''} · ${p.method}]\n${p.text.trim()}`;if(s.length+segment.length+(s?2:0)>LIMITS.text)throw Error('Kết quả vượt 200.000 ký tự. Hãy chia nhỏ tệp hoặc trang.');s+=(s?'\n\n':'')+segment;}return s;}
 export function mergeContent(existing,result){if(!result.trim())return existing;if(!existing.trim())return result;return existing+'\n\n'+result;}

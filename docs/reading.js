@@ -22,6 +22,12 @@ export function tidyText(text){
   return out.join('\n\n');
 }
 
+// Ghép chữ nhiều trang: câu còn dở ở cuối trang này và chạy sang trang sau thì nối liền.
+export function joinPages(texts){let out='';for(const raw of texts){const t=String(raw??'').trim();if(!t)continue;if(!out)out=t;else out+=(!END.test(out)&&/^\p{Ll}/u.test(t)?' ':'\n\n')+t;}return out;}
+// Đổi chỗ một trang lên (-1) hoặc xuống (+1); không đổi mảng cũ.
+export function movePage(list,from,step){const to=from+step,next=[...list];if(from<0||from>=next.length||to<0||to>=next.length)return next;[next[from],next[to]]=[next[to],next[from]];return next;}
+export const pageName=(i,total,name)=>total>1?`Trang ${String(i+1).padStart(2,'0')} - ${name}`.slice(0,240):name;
+
 export const SIZES=5,LEADINGS=3,KEEP=200;
 export function cleanPref(v){const n=(x,max,d)=>Number.isInteger(x)&&x>=0&&x<max?x:d;return {size:n(v?.size,SIZES,1),leading:n(v?.leading,LEADINGS,1)};}
 // Giữ chỗ đọc dở của tối đa KEEP bài gần nhất; đọc từ đầu hoặc đã đọc hết thì bỏ.

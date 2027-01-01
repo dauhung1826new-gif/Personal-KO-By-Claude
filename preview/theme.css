@@ -92,3 +92,14 @@ dialog::backdrop{background:#020617b3}
 #reader #readerContent[data-size="4"]{font-size:25px}
 #reader #readerContent[data-leading="0"]{line-height:1.5}
 #reader #readerContent[data-leading="2"]{line-height:2.15}
+#attachmentPreviews figure{display:grid;grid-template-columns:84px minmax(0,1fr);gap:6px 12px;align-items:start;margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+#attachmentPreviews figure img{grid-column:1;grid-row:1/span 3;width:84px;height:auto;max-height:112px;object-fit:contain;margin:0}
+#attachmentPreviews figure>:not(img){grid-column:2;margin:0;justify-self:start}
+#attachmentPreviews figcaption{font-size:13px;overflow-wrap:anywhere}
+#attachmentPreviews figure button{font-size:13px;min-height:40px;padding:6px 10px}
+#attachmentPreviews .study-actions{gap:6px;flex-wrap:wrap}
+#attachmentPreviews{display:block}
+#attachmentPreviews figure{width:100%}
+#attachmentPreviews figure .study-actions button{width:auto;flex:0 0 auto}
+#attachmentPreviews figure{max-width:none}
+#attachmentPreviews .study-actions{display:flex}
