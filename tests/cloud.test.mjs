@@ -25,3 +25,24 @@ test('CLOUD04 public repo refused, stale write is a conflict',async()=>{
  await assert.rejects(github({repo:'a/b',token:'x'},reply(200,{private:false})).check(),/công khai/);
  await assert.rejects(github({repo:'a/b',token:'x'},reply(409,{})).write(new Uint8Array(1),'s'),Conflict);
 });
+
+import {tokenNotice} from '../preview/cloud.js';
+test('CLOUD05 nhắc mã sắp hết hạn trước 14 ngày',()=>{
+ const now=Date.parse('2027-01-01T03:00:00Z');
+ assert.equal(tokenNotice('',now),null);
+ assert.equal(tokenNotice('2027-03-01',now).urgent,false);
+ assert.equal(tokenNotice('2027-01-15',now).urgent,true);
+ assert.equal(tokenNotice('2027-01-16',now).urgent,false);
+ assert.match(tokenNotice('2027-01-01',now).text,/hôm nay/);
+ assert.match(tokenNotice('2026-12-31',now).text,/đã hết hạn/);
+});
+
+import {syncedText,staleDays} from '../preview/cloud.js';
+test('CLOUD06 giờ đồng bộ gần nhất và nhắc sau 3 ngày',()=>{
+ const now=Date.parse('2027-01-10T05:00:00Z');
+ assert.equal(syncedText(undefined,now),'');
+ assert.equal(syncedText(now,now),'12:00');
+ assert.match(syncedText(now-86400000,now),/ngày 09\/01/);
+ assert.equal(staleDays(now-2*86400000,now),0);
+ assert.equal(staleDays(now-4*86400000,now),4);
+});

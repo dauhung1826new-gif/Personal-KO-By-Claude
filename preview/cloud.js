@@ -21,11 +21,30 @@ export async function open(bytes,key){
 export function toBase64(bytes){let s='';for(let i=0;i<bytes.length;i+=0x4000)s+=String.fromCharCode(...bytes.subarray(i,i+0x4000));return btoa(s);}
 export const fromBase64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
 export class Conflict extends Error{}
+// GitHub không cho trang web đọc ngày hết hạn của mã, nên dùng ngày người dùng ghi (YYYY-MM-DD).
+// Lần cuối hai bên chắc chắn khớp nhau, viết cho dễ đọc.
+export function syncedText(at,now=Date.now()){
+ if(!Number.isFinite(at))return '';
+ const fmt=o=>new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',...o}),day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}),time=fmt({hour:'2-digit',minute:'2-digit'}).format(at);
+ const [,m,d]=day.format(at).split('-');
+ return day.format(at)===day.format(now)?time:`${time} ngày ${d}/${m}`;
+}
+export const staleDays=(at,now=Date.now())=>Number.isFinite(at)&&now-at>=3*86400000?Math.floor((now-at)/86400000):0;
+export function tokenNotice(expires,now=Date.now()){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(expires||''))return null;
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(now);
+ const days=Math.round((Date.parse(expires)-Date.parse(today))/86400000);
+ if(!Number.isFinite(days))return null;
+ const date=expires.split('-').reverse().join('/');
+ if(days<0)return {days,urgent:true,text:`Mã GitHub đã hết hạn từ ${date}. Đồng bộ sẽ không chạy cho đến khi thay mã.`};
+ if(days<=14)return {days,urgent:true,text:days===0?'Mã GitHub hết hạn hôm nay.':`Mã GitHub còn ${days} ngày (hết hạn ${date}).`};
+ return {days,urgent:false,text:`Mã GitHub dùng được đến ${date}.`};
+}
 export function github({repo,token},fetcher=(...a)=>fetch(...a)){
  if(!/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(repo))throw Error('Tên repo dạng: tên-tài-khoản/tên-repo');
  async function call(path,options={}){
   const res=await fetcher('https://api.github.com/repos/'+repo+path,{...options,cache:'no-store',credentials:'omit',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,...options.headers}});
-  if(res.status===401)throw Error('Mã truy cập sai hoặc đã hết hạn. Tạo mã mới rồi bật lại đồng bộ.');
+  if(res.status===401)throw Error('Mã GitHub sai, đã hết hạn hoặc bị thu hồi. Vào Đồng bộ & sao lưu → Thay mã.');
   if(res.status===403||res.status===429)throw Error('GitHub từ chối: mã thiếu quyền Contents (Read and write), hoặc gọi quá nhiều, thử lại sau.');
   return res;
  }

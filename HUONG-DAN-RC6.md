@@ -39,3 +39,11 @@ Mỗi lần đồng bộ có thay đổi, GitHub giữ thêm một bản của t
 - Việc áp dụng: khi đang đọc một mục, bấm "+ Việc áp dụng". Việc hiện ở trang đầu.
 - Nhìn lại 7 ngày ở cuối trang đầu.
 - Cập nhật cả điện thoại và laptop trước khi dùng "Việc áp dụng", vì bản cũ không hiểu dữ liệu mới.
+
+## Mới ở RC13
+
+- Đầu trang có chấm trạng thái đồng bộ: xanh (đã khớp), vàng (đang gửi), xám (chờ mạng), đỏ (lỗi).
+- Lưu xong vài giây là gửi đi. Quá 3 ngày chưa đồng bộ được thì sổ nhắc.
+
+- Trong Đồng bộ & sao lưu, mở "Thay mã / ghi ngày hết hạn" và ghi ngày mã GitHub hết hạn (làm trên mỗi máy). Sổ nhắc trước 14 ngày.
+- Thay mã tại chỗ đó, không cần tắt đồng bộ hay nhập lại mật khẩu.
