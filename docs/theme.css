@@ -83,3 +83,12 @@ dialog::backdrop{background:#020617b3}
 .ocr-options{margin:8px 0}.ocr-options>summary{cursor:pointer;font-weight:600;padding:6px 0}
 
 #cropCanvas{display:block;max-width:100%;max-height:60vh;margin:0 auto 10px;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+
+.read-tools{display:flex;gap:6px;margin:0 0 8px}
+#reader #readerContent{max-height:72vh;font-size:17px;line-height:1.8}
+#reader #readerContent[data-size="0"]{font-size:15px}
+#reader #readerContent[data-size="2"]{font-size:19px}
+#reader #readerContent[data-size="3"]{font-size:22px}
+#reader #readerContent[data-size="4"]{font-size:25px}
+#reader #readerContent[data-leading="0"]{line-height:1.5}
+#reader #readerContent[data-leading="2"]{line-height:2.15}

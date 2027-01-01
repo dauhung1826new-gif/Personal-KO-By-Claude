@@ -1,7 +1,9 @@
+import {setupReading} from './reading.js';
 import {findTextRanges,quoteSelection,appendQuote} from './knowledge-search.js';
 const $=id=>document.getElementById(id);
 export function setupReaderTools(){
  const body=$('readerContent'),input=$('readerFindInput'),status=$('readerFindStatus'),preview=$('readerQuotePreview');
+ const reading=setupReading();
  let identity='',source='',ranges=[],cursor=-1,marks=[],quote=null;
  function clearQuote(){quote=null;preview.textContent='';$('readerQuoteActions').hidden=true;}
  function paint(){
@@ -29,7 +31,8 @@ export function setupReaderTools(){
  return {show(item,term=''){
   const id=JSON.stringify([item.id,item.dateAdded]),content=item.rawContent||'';
   if(identity!==id||source!==content){identity=id;source=content;input.value='';ranges=[];cursor=-1;clearQuote();paint();status.textContent='';$('readerFindPrev').disabled=$('readerFindNext').disabled=true;}
-  if(!source){body.textContent='Chỉ lưu nguồn — chưa có nội dung gốc.';$('readerFindForm').hidden=true;return;}
+  if(!source){reading.close();body.textContent='Chỉ lưu nguồn — chưa có nội dung gốc.';$('readerFindForm').hidden=true;return;}
   $('readerFindForm').hidden=false;if(term){input.value=term;find(term);}
- },close:clearQuote};
+  reading.open(id,!term);
+ },close(){clearQuote();reading.close();}};
 }
