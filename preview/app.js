@@ -179,7 +179,7 @@ if(!crypto.subtle){
  $('privateSyncPanel').hidden=true;$('revisionPanel').hidden=true;
 }
 setupMerge({repo,getAttachments:()=>attachments,refresh,isReady:()=>ready&&!busy&&!hasPendingRestore(localStorage),download,linked:link.linked});
-const home=setupHome({repo,refresh,openReader,setView,getSnapshot:()=>snapshot,isReady:()=>ready&&!busy&&!hasPendingRestore(localStorage)});
+const home=setupHome({repo,refresh,openReader,setView,openTopic:t=>{chip=t;setView('all');render();},getSnapshot:()=>snapshot,isReady:()=>ready&&!busy&&!hasPendingRestore(localStorage)});
 setupItemActions({repo,getAttachments:()=>attachments,getSelected:()=>selected,getSnapshot:()=>snapshot,refresh,reopen:showReader,isReady:()=>ready&&!busy&&!hasPendingRestore(localStorage),linked:link.linked,note});
 setupAutoSync({repo,getAttachments:()=>attachments,refresh,download,linked:link.linked,isReady:()=>ready&&!busy&&!job&&!hasPendingRestore(localStorage),canApply:()=>!busy&&!job&&!$('reader').open&&!study.hasReaderDraft()});
 setupPwa();
