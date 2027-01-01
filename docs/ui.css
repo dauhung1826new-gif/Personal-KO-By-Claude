@@ -2,9 +2,9 @@
 .tabbar{display:none}
 .nav .eyebrow{margin:18px 14px 6px}.nav .eyebrow:first-child{margin-top:0}
 .nav-btn{margin:2px 0;padding:8px 14px}
-.notice.warn{background:#fff7e9;border-color:#e8cd99;color:#714919}
+.notice.warn{background:var(--warn-bg);border-color:var(--warn-edge);color:var(--warn-ink)}
 .notice:empty{display:none}
-#mergePanel{border-color:#9cc2b0;background:#f4faf6}
+#mergePanel{border-color:var(--edge);background:var(--soft)}
 #mergeFile{margin-bottom:6px}
 .advanced{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 .advanced>summary{cursor:pointer;font-weight:600;padding:8px 0}

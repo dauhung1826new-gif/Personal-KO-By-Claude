@@ -1,11 +1,19 @@
-import {DOMAINS,INBOX} from './capture.js';
-import {rediscover,readWorkspace} from './workspace.js';
+import {DOMAINS} from './capture.js';
+import {rediscover,readWorkspace,markReviewed,WORKSPACE_KEY} from './workspace.js';
+
+const DAY=86400000;
+// Đến lượt đọc lại: lưu từ hôm trước và chưa xem lại trong 3 ngày.
+export function dueForReading(items,workspace,now=Date.now()){
+ const seen=new Map(workspace.reviews.map(r=>[r.id,r.at])),today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(now);
+ return rediscover(items,workspace).filter(i=>i.dateAdded<today&&now-(seen.get(i.id)??0)>3*DAY);
+}
+export const hashtags=text=>[...new Set([...text.matchAll(/(?:^|\s)#([\p{L}\p{N}_-]{1,60})/gu)].map(m=>m[1]))].slice(0,20);
 
 const URL_RE=/https?:\/\/[^\s\\]+/i;
 export function quickInput(text){
  const content=text.trim(),url=content.match(URL_RE)?.[0]||'';
  const title=url?content.split(/\r?\n/).map(l=>l.replace(url,'').trim()).find(Boolean)?.slice(0,100)||'':'';
- return {kind:url&&content===url?'url':'note',url,title,content:content===url?'':content,domain:DOMAINS.at(-1),author:'',tags:''};
+ return {kind:url&&content===url?'url':'note',url,title,content:content===url?'':content,domain:DOMAINS.at(-1),author:'',tags:hashtags(content).join(',')};
 }
 export function setupHome({repo,refresh,openReader,isReady,getSnapshot,setView}){
  const $=id=>document.getElementById(id),box=$('quickText'),status=$('quickStatus');
@@ -17,10 +25,11 @@ export function setupHome({repo,refresh,openReader,isReady,getSnapshot,setView})
   const {items}=getSnapshot();
   const recent=[...items].reverse().sort((a,b)=>String(b.dateAdded).localeCompare(String(a.dateAdded))).slice(0,5);
   $('recentItems').replaceChildren(...(recent.length?recent.map(row):[el('p','Chưa có gì. Lưu điều hay đầu tiên ở ô phía trên.')]));
-  const shown=new Set(recent.map(i=>i.id));
-  const old=rediscover(items,readWorkspace(localStorage)).filter(i=>!shown.has(i.id)).slice(0,3);
-  $('againSection').hidden=!old.length;$('againItems').replaceChildren(...old.map(row));
+  const due=dueForReading(items,readWorkspace(localStorage)).slice(0,3);
+  $('againSection').hidden=!items.length;
+  $('againItems').replaceChildren(...(due.length?due.map(i=>{const box=el('div','');box.className='again';box.append(row(i),link('Đã nhớ',()=>remembered(i)));return box;}):[el('p','Hôm nay không còn gì cần đọc lại. Điều mới lưu sẽ quay lại từ ngày mai.')]));
  }
+ async function remembered(item){try{await repo.exclusive(async()=>localStorage.setItem(WORKSPACE_KEY,JSON.stringify(markReviewed(readWorkspace(localStorage),item,Date.now()))));render();}catch(e){status.textContent=e.message;}}
  async function save(force){
   if(!box.value.trim()){status.textContent='Dán link hoặc viết vài dòng trước đã.';return;}
   if(!isReady()||busy){status.textContent='Kho đang bận, thử lại.';return;}

@@ -1,4 +1,4 @@
-# Sổ Thông Thái RC8
+# Sổ Thông Thái RC9
 ## Đưa lên để dùng trên điện thoại và laptop
 1. Mã đã nằm trong repo Personal-KO-By-Claude. Repo đang riêng tư: GitHub Pages cho repo riêng tư cần gói trả phí; gói miễn phí thì phải chuyển repo sang công khai (Settings → General → Change visibility).
 2. Settings → Pages → Deploy from a branch → main, thư mục /docs.
@@ -23,3 +23,12 @@ Trang đầu: dán link hoặc chữ rồi bấm Lưu. Android: sau khi cài app
 3. Trên app, mỗi máy: Đồng bộ & sao lưu → điền tên-tài-khoản/So-Thong-Thai-Data, mã, mật khẩu đồng bộ → Bật đồng bộ. Máy đầu tiên nhập mật khẩu hai lần.
 Không gửi mã hay mật khẩu vào khung chat nào. Mất máy thì xóa mã trên GitHub.
 Mỗi lần đồng bộ có thay đổi, GitHub giữ thêm một bản của tệp dữ liệu; nhiều ảnh, PDF sẽ làm repo dữ liệu lớn dần.
+
+## Mới ở RC9
+
+- Giao diện sáng/tối tự đổi theo cài đặt của máy.
+- Biểu tượng mới. Trên iPhone, biểu tượng ở màn hình chính chỉ đổi khi thêm lại; xóa biểu tượng cũ sẽ xóa dữ liệu trên iPhone, nên chỉ làm khi đã thấy "Đã đồng bộ" và còn giữ mã + mật khẩu.
+- Gõ `#chủ-đề` trong ô Lưu nhanh để phân loại; lọc theo chủ đề ở "Sổ của mình".
+- Nút ☆ Yêu thích khi đang đọc một mục.
+- "Hôm nay đọc lại": mục cũ lâu chưa xem, bấm "Đã nhớ" để ẩn trong 3 ngày.
+- Các mục ít dùng nằm trong "Khác" ở menu.

@@ -10,7 +10,8 @@ export function setupPwa(){
  const net=()=>say(navigator.onLine?'Đã sẵn sàng dùng cả khi mất mạng.':'Đang offline. Vẫn học và ghi bình thường.');
  let reloading=false;
  navigator.serviceWorker.register('sw.js').then(reg=>{
-  const offer=()=>{if(reg.waiting&&navigator.serviceWorker.controller){update.hidden=false;say('Có bản mới.');}};
+  const offer=()=>{if(reg.waiting&&navigator.serviceWorker.controller){update.hidden=false;say('Có bản mới.');
+   if(!$('updateBanner')){const b=document.createElement('button');b.id='updateBanner';b.type='button';b.className='primary';b.textContent='Có bản mới · bấm để cập nhật';b.addEventListener('click',()=>update.click());document.querySelector('main').prepend(b);}}};
   offer();
   reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',offer));
   update.addEventListener('click',()=>{reloading=true;reg.waiting?.postMessage('skip');});

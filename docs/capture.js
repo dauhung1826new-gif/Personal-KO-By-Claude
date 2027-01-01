@@ -34,7 +34,8 @@ export async function sha256(data){const bytes=typeof data==='string'?new TextEn
 export function tokens(t){return new Set(normText(t).toLocaleLowerCase('vi').match(/[\p{L}\p{N}]+/gu)||[]);}
 export function overlap(a,b){let n=0;for(const k of a)if(b.has(k))n++;return a.size+b.size-n?n/(a.size+b.size-n):0;}
 export function topicTags(text){const out=[];for(const value of (Array.isArray(text)?text:String(text??'').split(','))){const tag=String(value).trim().normalize('NFC');if(!tag)continue;if(tag.toLowerCase().startsWith('__pko_sc_'))throw Error('Tên tag thuộc vùng dành riêng cho hệ thống.');if(tag.length>60)throw Error('Tag tối đa 60 ký tự.');if(!out.some(x=>x.toLocaleLowerCase('vi')===tag.toLocaleLowerCase('vi')))out.push(tag);}if(out.length>20)throw Error('Tối đa 20 tag.');return out;}
-export const visibleTags=item=>(Array.isArray(item.tags)?item.tags:[]).filter(t=>typeof t==='string'&&t!==INBOX);
+export const FAV='__pko_sc_fav';
+export const visibleTags=item=>(Array.isArray(item.tags)?item.tags:[]).filter(t=>typeof t==='string'&&t!==INBOX&&t!==FAV);
 export function buildItem(input,{id=uuid(),now=new Date()}={}){
  const kind=input.kind;if(!['url','text','note'].includes(kind))throw Error('Loại nguồn chưa được hỗ trợ.');
  const source=parseSource(input.url);if(kind==='url'&&!source)throw Error('Vui lòng dán URL.');
