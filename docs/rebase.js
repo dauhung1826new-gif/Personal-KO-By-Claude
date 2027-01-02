@@ -29,7 +29,7 @@ export function fingerprint(parts){
  for(const [group,names] of Object.entries(LISTS)){
   out[group]={};for(const name of names)out[group][name]=(parts[group][name]||[]).map(stable).sort();
  }
- for(const k of ['deleted','edits'])out[k]=(parts.workspace[k]||[]).map(stable).sort();
+ for(const k of ['deleted','edits','swapped'])out[k]=(parts.workspace[k]||[]).map(stable).sort();
  out.files=(parts.attachments?.links||[]).map(l=>stable([l.id,l.hash,l.ownerKey,l.name])).sort();
  return stable(out);
 }

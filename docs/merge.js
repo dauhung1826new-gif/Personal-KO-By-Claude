@@ -82,10 +82,10 @@ function applyEdits(local,remote){
 }
 export function mergeParts(local,remote){
  const count={added:0,updated:0,kept:0,removed:0};
- const deleted=latest(local.workspace.deleted,remote.workspace.deleted),edits=latest(local.workspace.edits,remote.workspace.edits),gone=new Set(deleted.map(x=>x.id));
+ const deleted=latest(local.workspace.deleted,remote.workspace.deleted),edits=latest(local.workspace.edits,remote.workspace.edits),swapped=latest(local.workspace.swapped,remote.workspace.swapped),gone=new Set(deleted.map(x=>x.id));
  count.removed=local.knowledge.items.filter(i=>gone.has(i.id)).length;
  const applied=applyEdits(local,remote);count.updated+=applied.edited;
  local=purgeParts(applied.local,gone);remote=purgeParts(remote,gone);
- const marks={...(deleted.length&&{deleted}),...(edits.length&&{edits})};
+ const marks={...(deleted.length&&{deleted}),...(edits.length&&{edits}),...(swapped.length&&{swapped})};
  return {count,gone,parts:{knowledge:mergeKnowledge(local.knowledge,remote.knowledge,count),study:mergeStudy(local.study,remote.study,count),courses:mergeCourses(local.courses,remote.courses,count),research:mergeResearch(local.research,remote.research,count),workspace:{...mergeWorkspace(local.workspace,remote.workspace,count),...marks}}};
 }

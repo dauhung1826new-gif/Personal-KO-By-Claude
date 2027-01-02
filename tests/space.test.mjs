@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {usage,heavy,worthIt,planShrink} from '../preview/space.js';
+import {addToCollection} from '../preview/bulk.js';
+import {emptyWorkspace,validateWorkspace} from '../preview/workspace.js';
+const blob=(hash,size,type='image/jpeg')=>({hash,size,type,blob:new Blob(['x'],{type})});
+const state={blobs:[blob('a',3e6),blob('b',1000),blob('c',9e6,'application/pdf')],links:[{id:'["i","a"]',ownerId:'i',ownerKey:'k',hash:'a',name:'x.png'}]};
+test('SPACE01 usage and heavy images',()=>{assert.equal(usage(state,15e6).full,true);assert.equal(usage(state,100e6).full,false);assert.deepEqual(heavy(state).map(b=>b.hash),['a']);assert.equal(worthIt(100,80),false);});
+test('SPACE02 plan keeps owner and replaces the link id',async()=>{const file=new File([new Uint8Array(10)],'x.jpg',{type:'image/jpeg'});const plan=await planShrink(state,async()=>({file,info:{hash:'n',type:'image/jpeg',size:10,name:'x.jpg'}}));assert.equal(plan.length,1);assert.deepEqual(plan[0].links[0].link,{id:'["i","n"]',ownerId:'i',ownerKey:'k',hash:'n',name:'x.jpg'});assert.equal(plan[0].links[0].old,'["i","a"]');assert.equal((await planShrink(state,async e=>({...e,file:{size:e.info.size}}))).length,0);});
+test('SPACE03 swapped marks are validated',()=>{assert.ok(validateWorkspace({...emptyWorkspace(),swapped:[{id:'["i","a"]',at:1}]}));assert.throws(()=>validateWorkspace({...emptyWorkspace(),swapped:[{id:'',at:1}]}));});
+test('BULK01 adds many items to a new or existing collection',()=>{const items=[{id:'1',dateAdded:'d'},{id:'2',dateAdded:'d'}];const a=addToCollection(emptyWorkspace(),{name:'Sách'},items,'c1');assert.equal(a.state.collections[0].members.length,2);const b=addToCollection(a.state,{name:'sách'},items,'c2');assert.equal(b.state.collections.length,1);assert.equal(b.state.collections[0].members.length,2);assert.throws(()=>addToCollection(emptyWorkspace(),{name:' '},items,'c'));});

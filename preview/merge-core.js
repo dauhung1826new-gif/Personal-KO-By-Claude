@@ -25,21 +25,25 @@ export function mergeCore({repo,getAttachments}){
   const merged=mergeParts(left,right);
   const check=validateKnowledgeBackupStrict(JSON.stringify(merged.parts.knowledge),{allowOrphanLinks:false});
   if(!check.valid)throw Error(check.error);
-  const state=await getAttachments().snapshot(),have=new Set(state.links.map(l=>l.id));
+  // Ảnh đã đổi sang bản nhỏ ở một trong hai máy: không nhận lại bản cũ.
+  const swapped=new Set((merged.parts.workspace.swapped||[]).map(x=>x.id));
+  const full=await getAttachments().snapshot(),kept=full.links.filter(l=>!swapped.has(l.id)),keptHashes=new Set(kept.map(l=>l.hash)),oldHashes=new Set(full.links.filter(l=>swapped.has(l.id)).map(l=>l.hash));
+  const state={blobs:full.blobs.filter(b=>keptHashes.has(b.hash)||!oldHashes.has(b.hash)),links:kept},have=new Set(kept.map(l=>l.id));
   // Gắn lại tệp với nội dung mục sau khi gộp.
   const items=new Map(merged.parts.knowledge.items.map(i=>[i.id,i])),rekey=[];
   for(const l of state.links)if(items.has(l.ownerId)&&await matchingOwner(l,mine.knowledge.items)){const key=await ownerKey(items.get(l.ownerId));if(key!==l.ownerKey)rekey.push([l.id,key]);}
   const incoming=[];
-  for(const l of attachments.links){if(have.has(l.id)||merged.gone.has(l.ownerId))continue;incoming.push(items.has(l.ownerId)&&await matchingOwner(l,theirs.knowledge.items)?{...l,ownerKey:await ownerKey(items.get(l.ownerId))}:l);}
+  for(const l of attachments.links){if(have.has(l.id)||swapped.has(l.id)||merged.gone.has(l.ownerId))continue;incoming.push(items.has(l.ownerId)&&await matchingOwner(l,theirs.knowledge.items)?{...l,ownerKey:await ownerKey(items.get(l.ownerId))}:l);}
   const used=new Set(incoming.map(l=>l.hash)),linked=new Set(attachments.links.map(l=>l.hash));
   attachments.blobs=attachments.blobs.filter(b=>used.has(b.hash)||!linked.has(b.hash));
   attachments.links=incoming;
   const files=planMerge(state,attachments);
-  return {...merged,mine,theirs,attachments,files,rekey};
+  return {...merged,mine,theirs,attachments,files,rekey,swapped};
  }
  async function apply(p){
   const res=await repo.repo.importData(JSON.stringify(p.parts.knowledge),'overwrite');if(!res.success)throw Error(res.error||'Không ghi được kho tri thức.');
   await getAttachments().removeOwners(p.gone);
+  await getAttachments().removeLinks(p.swapped);
   await getAttachments().rekey(p.rekey);
   await getAttachments().merge(p.attachments);
   for(const [type,key] of Object.entries(KEYS))localStorage.setItem(key,JSON.stringify(p.parts[type]));
