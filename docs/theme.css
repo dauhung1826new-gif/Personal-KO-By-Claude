@@ -103,3 +103,5 @@ dialog::backdrop{background:#020617b3}
 #attachmentPreviews figure .study-actions button{width:auto;flex:0 0 auto}
 #attachmentPreviews figure{max-width:none}
 #attachmentPreviews .study-actions{display:flex}
+.home-unread{display:block;width:100%;margin:0 0 12px;text-align:left;font-weight:600}
+.home-unread.active{background:inherit}

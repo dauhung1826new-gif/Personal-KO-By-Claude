@@ -40,7 +40,8 @@ export function titleFromText(text){
  return line?line.slice(0,90):'';
 }
 export const FAV='__pko_sc_fav';
-export const visibleTags=item=>(Array.isArray(item.tags)?item.tags:[]).filter(t=>typeof t==='string'&&t!==INBOX&&t!==FAV);
+export const UNREAD='__pko_sc_unread';
+export const visibleTags=item=>(Array.isArray(item.tags)?item.tags:[]).filter(t=>typeof t==='string'&&t!==INBOX&&t!==FAV&&t!==UNREAD);
 export function buildItem(input,{id=uuid(),now=new Date()}={}){
  const kind=input.kind;if(!['url','text','note'].includes(kind))throw Error('Loại nguồn chưa được hỗ trợ.');
  const source=parseSource(input.url);if(kind==='url'&&!source)throw Error('Vui lòng dán URL.');
@@ -51,7 +52,7 @@ export function buildItem(input,{id=uuid(),now=new Date()}={}){
  if(!title||title.length>240)throw Error('Tiêu đề tối đa 240 ký tự.');
  if(!DOMAINS.includes(input.domain))throw Error('Chọn một lĩnh vực.');
  const author=String(input.author??'').trim()||'Chưa xác định';if(author.length>200)throw Error('Tác giả quá dài.');
- return {id:`sc-${id}`,title,author,...(source?{sourceUrl:source.original}:{}),sourceType:kind,dateAdded: new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(now),domain:input.domain,purpose:'Tham khảo nhanh',complexity:'Cơ bản',estimatedReadingTimeMinutes:raw.trim()?Math.max(1,Math.ceil(raw.trim().split(/\s+/).length/200)):0,rawContent:raw,provenanceQuotes:[],level1:{mainThesis:'',whyItMatters:'',shouldReadDeepOrSkip:'Chỉ đọc khi cần áp dụng',recommendationReason:'',singleTakeaway:''},level2:{coreSummary:'',keyPoints:[],conceptsAndPrinciples:[],boundaryConditions:[],commonMisconceptions:[],whatCanBeSkipped:[]},level3:{argumentAnalysis:'',simpleExplanations:[],epistemicDistinctions:{facts:[],opinions:[],hypotheses:[],inferences:[]},noveltyVsPriorKnowledge:'',verificationQuestions:[]},actionPlan:{corePerspective:'',practicalSignificance:'',triggerSituation:'',concreteAction:'',microVersion:'',verificationSign:'',practiceStatus:'Chưa thử',practiceLogs:[],reflectionPrompt:''},recallCards:[],understandingStatus:'Chưa xem',tags:[INBOX,...topicTags(input.tags)]};
+ return {id:`sc-${id}`,title,author,...(source?{sourceUrl:source.original}:{}),sourceType:kind,dateAdded: new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(now),domain:input.domain,purpose:'Tham khảo nhanh',complexity:'Cơ bản',estimatedReadingTimeMinutes:raw.trim()?Math.max(1,Math.ceil(raw.trim().split(/\s+/).length/200)):0,rawContent:raw,provenanceQuotes:[],level1:{mainThesis:'',whyItMatters:'',shouldReadDeepOrSkip:'Chỉ đọc khi cần áp dụng',recommendationReason:'',singleTakeaway:''},level2:{coreSummary:'',keyPoints:[],conceptsAndPrinciples:[],boundaryConditions:[],commonMisconceptions:[],whatCanBeSkipped:[]},level3:{argumentAnalysis:'',simpleExplanations:[],epistemicDistinctions:{facts:[],opinions:[],hypotheses:[],inferences:[]},noveltyVsPriorKnowledge:'',verificationQuestions:[]},actionPlan:{corePerspective:'',practicalSignificance:'',triggerSituation:'',concreteAction:'',microVersion:'',verificationSign:'',practiceStatus:'Chưa thử',practiceLogs:[],reflectionPrompt:''},recallCards:[],understandingStatus:'Chưa xem',tags:[INBOX,UNREAD,...topicTags(input.tags)]};
 }
 function safeKey(v){try{return parseSource(v)?.key??null}catch{return null}}
 // SC.2 provenance headers remain stored verbatim; compare extracted body separately.
