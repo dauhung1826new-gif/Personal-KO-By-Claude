@@ -105,3 +105,4 @@ dialog::backdrop{background:#020617b3}
 #attachmentPreviews .study-actions{display:flex}
 .home-unread{display:block;width:100%;margin:0 0 12px;text-align:left;font-weight:600}
 .home-unread.active{background:inherit}
+html:not(.all-tools) :is(.nav-btn[data-view="courses"],.nav-btn[data-view="practice"],.nav-btn[data-view="research"],.nav-btn[data-view="graph"],.adv){display:none!important}
